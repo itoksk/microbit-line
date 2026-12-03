@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>micro:bit フィジカル AI 入門｜動きを見分ける AI でロボットを動かす</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Bebas+Neue&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+    --ink: #0B2540; --muted: #55657A; --blue: #0066CC; --blue-soft: #E6F0FA;
+    --accent: #E4572E; --bg: #F7F8FA; --paper: #FFFFFF; --rule: #D5DCE5;
+    --code-bg: #0E1726; --code-ink: #E6EBF2; --ok: #1E7B4F; --nav-w: 264px;
+}
+html { scroll-padding-top: 72px; }
+body {
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', sans-serif;
+    background: var(--bg); color: var(--ink);
+    font-size: 17px; line-height: 1.85; -webkit-text-size-adjust: 100%;
+}
+a { color: var(--blue); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+code {
+    font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-variant-ligatures: none;
+    font-size: 0.88em; background: var(--blue-soft); padding: 1px 6px; border-radius: 3px;
+}
+.blk { font-weight: 700; background: #E9EDF3; padding: 1px 8px; border-radius: 4px; white-space: nowrap; }
+
+/* 上のバー */
+.topbar {
+    position: sticky; top: 0; z-index: 30; height: 56px;
+    display: flex; align-items: center; gap: 12px; padding: 0 20px;
+    background: var(--paper); border-bottom: 1px solid var(--rule);
+}
+.topbar-title { font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none; padding: 10px 4px; }
+.progress { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: var(--muted); }
+.progress-bar { width: 140px; height: 6px; background: var(--rule); border-radius: 3px; overflow: hidden; }
+.progress-bar span { display: block; height: 100%; width: 0; background: var(--ok); transition: width 0.3s ease; }
+.menu-button {
+    width: 44px; height: 44px; display: grid; place-items: center;
+    background: none; border: 1px solid var(--rule); border-radius: 4px; cursor: pointer; color: var(--ink);
+}
+.menu-button svg { width: 20px; height: 20px; }
+
+/* 目次 */
+.nav {
+    position: fixed; z-index: 40; top: 0; left: 0; bottom: 0; width: min(300px, 86vw);
+    background: var(--paper); border-right: 1px solid var(--rule);
+    padding: 20px 12px 32px; overflow-y: auto;
+    transform: translateX(-102%); transition: transform 0.28s cubic-bezier(0.87, 0, 0.13, 1);
+}
+.nav.open { transform: translateX(0); }
+.nav-head { display: flex; justify-content: space-between; align-items: center; padding: 0 8px 12px; font-size: 13px; color: var(--muted); }
+.nav-close { width: 44px; height: 44px; background: none; border: none; cursor: pointer; font-size: 24px; color: var(--ink); }
+.nav-part { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); padding: 14px 10px 4px; }
+.nav ol { list-style: none; }
+.nav button {
+    display: flex; gap: 10px; align-items: center; width: 100%;
+    padding: 8px 10px; min-height: 44px; text-align: left;
+    background: none; border: none; border-radius: 4px; cursor: pointer;
+    font: inherit; font-size: 15px; line-height: 1.5; color: var(--ink);
+}
+.nav button:hover { background: var(--blue-soft); }
+.nav .num {
+    flex: none; width: 26px; height: 26px; display: grid; place-items: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 16px;
+    border: 1.5px solid var(--rule); border-radius: 50%; color: var(--muted);
+}
+.nav button.done .num { background: var(--ok); border-color: var(--ok); color: #fff; }
+.nav button[aria-current="true"] { background: var(--ink); color: #fff; font-weight: 700; }
+.nav button[aria-current="true"] .num { border-color: #fff; color: #fff; background: none; }
+.nav button[aria-current="true"].done .num { background: var(--ok); border-color: var(--ok); }
+.scrim { position: fixed; inset: 0; z-index: 35; background: rgba(11,37,64,0.4); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+
+/* 本文 */
+main { max-width: 800px; margin: 0 auto; padding: 0 24px 120px; }
+.step { display: none; padding-top: 48px; }
+.step.show { display: block; }
+.label { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 0.14em; color: var(--muted); display: block; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 900; line-height: 1.3; margin: 4px 0 20px; }
+h2 { font-size: 21px; font-weight: 700; margin: 44px 0 12px; }
+p { margin-bottom: 16px; }
+p, li { max-width: 40em; }
+.goal {
+    display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: baseline;
+    padding: 14px 0; margin-bottom: 24px;
+    border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule);
+    font-weight: 700;
+}
+.goal span:first-child { font-size: 13px; letter-spacing: 0.12em; color: var(--blue); }
+
+/* 山のステップ */
+.step.peak .head { background: var(--ink); color: #fff; padding: 36px 32px 32px; margin: 0 -32px 28px; }
+.step.peak .label { color: #9DB7D3; }
+.step.peak h1 { margin-bottom: 12px; }
+.step.peak .head p { color: #D3DEEA; margin: 0; }
+
+/* 手順（クリックでチェック） */
+ol.todo { list-style: none; counter-reset: todo; margin: 12px 0 20px; }
+ol.todo > li {
+    counter-increment: todo; position: relative;
+    padding: 11px 8px 11px 52px; min-height: 48px;
+    border-top: 1px solid var(--rule); cursor: pointer;
+    transition: background 0.12s;
+}
+ol.todo > li:last-child { border-bottom: 1px solid var(--rule); }
+ol.todo > li:hover { background: #EEF2F7; }
+ol.todo > li::before {
+    content: counter(todo); position: absolute; left: 8px; top: 10px;
+    width: 30px; height: 30px; display: grid; place-items: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--blue);
+    border: 1.5px solid var(--blue); border-radius: 50%; background: var(--paper);
+}
+ol.todo > li.checked { color: var(--muted); }
+ol.todo > li.checked::before { content: "✓"; font-family: inherit; font-size: 15px; font-weight: 900; background: var(--ok); border-color: var(--ok); color: #fff; }
+ol.todo small { display: block; font-size: 14.5px; color: var(--muted); line-height: 1.7; }
+ul.plain { padding-left: 1.3em; margin-bottom: 16px; }
+ul.plain li { margin-bottom: 6px; }
+
+/* コード */
+.code {
+    display: block; width: 100%; margin: 20px 0 8px;
+    background: var(--code-bg); color: var(--code-ink);
+    border-radius: 6px; cursor: copy; overflow: hidden; transition: box-shadow 0.15s;
+}
+.code:hover { box-shadow: 0 0 0 3px rgba(0,102,204,0.35); }
+.code-head { display: flex; justify-content: space-between; gap: 12px; padding: 9px 16px; font-size: 12.5px; color: #9FB0C6; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.code pre {
+    font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-variant-ligatures: none;
+    font-size: 13.5px; line-height: 1.7; padding: 16px; overflow-x: auto; white-space: pre;
+}
+.note { font-size: 14.5px; color: var(--muted); max-width: none; }
+
+/* 図・画面 */
+figure { margin: 24px 0; }
+figure img, figure svg { display: block; width: 100%; height: auto; background: var(--paper); border: 1px solid var(--rule); }
+figcaption { font-size: 14.5px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.shots figure { margin: 0; }
+
+/* 表・入力 */
+.table-wrap { overflow-x: auto; margin: 16px 0 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { font-size: 13.5px; color: var(--muted); letter-spacing: 0.06em; border-bottom: 2px solid var(--ink); }
+tbody th { font-weight: 700; white-space: nowrap; }
+input[type="text"], input[type="number"], textarea {
+    font: inherit; font-size: 16px; color: var(--ink); background: var(--paper);
+    border: 1px solid #8D9BAD; border-radius: 4px; padding: 8px 10px; min-height: 44px; width: 100%;
+}
+textarea { min-height: 96px; line-height: 1.7; resize: vertical; }
+input.short { width: 96px; text-align: right; font-family: 'JetBrains Mono', monospace; }
+.memo { margin: 20px 0; }
+.memo label { display: block; font-weight: 700; margin-bottom: 6px; }
+.memo .hint { font-weight: 400; font-size: 14.5px; color: var(--muted); display: block; }
+
+blockquote {
+    margin: 20px 0; padding: 4px 0 4px 24px; border-left: none;
+    font-size: 19px; font-weight: 500; line-height: 1.8; position: relative;
+}
+blockquote::before { content: "「"; position: absolute; left: 0; top: 4px; color: var(--muted); }
+blockquote cite { display: block; font-size: 14px; font-weight: 400; font-style: normal; color: var(--muted); margin-top: 8px; }
+
+details { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-top: 20px; }
+details + details { border-top: none; margin-top: 0; }
+summary { cursor: pointer; list-style: none; padding: 12px 4px; min-height: 44px; font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 20px; text-align: center; font-family: 'JetBrains Mono', monospace; color: var(--blue); font-size: 18px; }
+details[open] > summary::before { content: "−"; }
+summary:hover { background: var(--blue-soft); }
+.details-body { padding: 4px 4px 20px 34px; }
+
+.links { list-style: none; margin: 12px 0 20px; }
+.links li { border-top: 1px solid var(--rule); max-width: none; }
+.links li:last-child { border-bottom: 1px solid var(--rule); }
+.links a { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 12px 4px; text-decoration: none; color: var(--ink); min-height: 48px; }
+.links a:hover { background: var(--blue-soft); }
+.links strong { color: var(--blue); }
+.links span { grid-column: 1; font-size: 14.5px; color: var(--muted); }
+.links em { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-size: 13px; color: var(--muted); }
+
+.button {
+    font: inherit; font-weight: 700; font-size: 16px; min-height: 48px; padding: 10px 24px;
+    background: var(--blue); color: #fff; border: none; border-radius: 4px; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.15s, transform 0.1s;
+}
+.button:hover { background: #0055AA; }
+.button:active { transform: translateY(1px); }
+.button.ghost { background: none; color: var(--blue); border: 1px solid var(--blue); }
+.button.ghost:hover { background: var(--blue-soft); }
+.button.done { background: var(--ok); }
+.pager { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.pager .spacer { flex: 1; }
+
+.toast {
+    position: fixed; z-index: 50; left: 50%; bottom: 28px; transform: translate(-50%, 24px);
+    background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 4px; font-size: 15px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--muted); line-height: 1.8; }
+footer p { max-width: none; margin-bottom: 8px; }
+
+@media (min-width: 1160px) {
+    .menu-button, .nav-head, .scrim { display: none; }
+    .nav { transform: none; transition: none; top: 56px; width: var(--nav-w); padding-top: 12px; }
+    main { margin-left: calc(var(--nav-w) + max(40px, (100vw - var(--nav-w) - 800px) / 2)); margin-right: 0; }
+}
+@media (max-width: 720px) {
+    body { font-size: 16px; }
+    main { padding: 0 18px 96px; }
+    .step { padding-top: 32px; }
+    .step.peak .head { margin: 0 -18px 24px; padding: 28px 18px 24px; }
+    .shots { grid-template-columns: 1fr; }
+    .progress-bar { width: 72px; }
+    .details-body { padding-left: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print {
+    .topbar, .nav, .scrim, .toast, .pager { display: none !important; }
+    .step { display: block !important; break-before: page; }
+    main { margin: 0; max-width: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <button class="menu-button" id="menu-open" type="button" aria-label="目次を開く" aria-controls="nav" aria-expanded="false">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+    </button>
+    <a class="topbar-title" href="#s0">micro:bit フィジカル AI 入門</a>
+    <div class="progress" aria-live="polite">
+        <span id="progress-text">0 / 11</span>
+        <div class="progress-bar" aria-hidden="true"><span id="progress-fill"></span></div>
+    </div>
+</div>
+
+<nav class="nav" id="nav" aria-label="目次">
+    <div class="nav-head"><span>目次</span><button class="nav-close" id="menu-close" type="button" aria-label="目次を閉じる">×</button></div>
+    <div id="nav-list"></div>
+</nav>
+<div class="scrim" id="scrim"></div>
+
+<main>
+
+<!-- ================= STEP 0 ================= -->
+<section class="step" data-part="前半：ルールでロボットを動かす" data-title="じゅんび">
+    <span class="label">STEP 0</span>
+    <h1>じゅんび</h1>
+    <div class="goal"><span>ゴール</span><span>必要なものをそろえ、ペアで使う無線グループの番号を決める</span></div>
+    <p>今日は 2 人 1 組で、micro:bit を 2 台使います。1 台は手首に付けて体の動きを読み取り、もう 1 台はロボットに載せてタイヤを動かします。最後には、自分たちの動きを覚えさせた AI でロボットを操縦します。</p>
+    <p>手順の行は、終わったらクリックするとチェックが付きます。</p>
+
+    <h2>ペアでそろえるもの</h2>
+    <ul class="plain">
+        <li>micro:bit V2 を 2 台（うら面に「V2」と書いてあるもの）</li>
+        <li>ロボットベース（タイヤとモーターが付いたロボットの土台）</li>
+        <li>USB ケーブル、電池ボックス</li>
+        <li>micro:bit を手首に付けるバンド（なければ輪ゴムや面ファスナーのテープ）</li>
+        <li>パソコン。ブラウザは Chrome か Edge を使います</li>
+    </ul>
+
+    <h2>手順</h2>
+    <ol class="todo">
+        <li>2 台の micro:bit に、付せんなどで「手」「ロボット」と印を付ける</li>
+        <li>先生から、自分たちのペアの無線グループの番号を聞いて、下に書く<small>無線グループはテレビのチャンネルのようなものです。同じ番号どうしだけが通信できます。他のペアと同じ番号にすると、相手のロボットも動いてしまいます。</small></li>
+        <li>「ロボット」の micro:bit をロボットベースに差し込む</li>
+    </ol>
+    <div class="memo">
+        <label for="m-group">自分たちの無線グループの番号</label>
+        <input class="short" type="number" id="m-group" data-memo="無線グループの番号" min="1" max="255" inputmode="numeric">
+    </div>
+    <details>
+        <summary>Safari や Firefox では使えない理由</summary>
+        <div class="details-body"><p>後半で使う micro:bit CreateAI は、ブラウザから USB や Bluetooth で micro:bit とつながります。この機能を持っているのが Chrome と Edge です。</p></div>
+    </details>
+</section>
+
+<!-- ================= STEP 1 ================= -->
+<section class="step" data-title="フィジカル AI ってなに？">
+    <span class="label">STEP 1</span>
+    <h1>フィジカル AI ってなに？</h1>
+    <div class="goal"><span>ゴール</span><span>フィジカル AI を「感じる・判断する・動く」の 3 つで説明できる</span></div>
+    <p>文章や画像を作る AI は、画面の中で働きます。これに対して、センサーで周りの様子を読み取り、判断して、モーターなどで実際に物を動かす AI を<strong>フィジカル AI</strong>と呼びます。ロボットや自動運転の車が代表的な例です。</p>
+    <blockquote>カメラ、ロボット、自動運転車などの自律システムは、フィジカル AI により、物理世界において、認識、理解、推論し、複雑な行動の実行や調整ができるようになります。
+        <cite>出典：NVIDIA 用語集「フィジカル AI とは？」 <a href="https://www.nvidia.com/ja-jp/glossary/physical-ai/" target="_blank" rel="noopener noreferrer">nvidia.com/ja-jp/glossary/physical-ai</a></cite>
+    </blockquote>
+
+    <figure>
+        <svg viewBox="0 0 800 250" role="img" aria-label="フィジカル AI の 3 つの働き。感じる、判断する、動く。今日の授業では、感じるは手首の micro:bit の加速度センサー、判断するは動きを見分ける機械学習モデル、動くはロボットのモーターが受け持つ。">
+            <rect width="800" height="250" fill="#fff"/>
+            <g font-family="'Zen Kaku Gothic New','Hiragino Sans',sans-serif" fill="#0B2540">
+                <g>
+                    <rect x="40" y="36" width="200" height="84" fill="#E6F0FA" stroke="#0066CC" stroke-width="1.5"/>
+                    <text x="140" y="72" text-anchor="middle" font-size="24" font-weight="900">感じる</text>
+                    <text x="140" y="100" text-anchor="middle" font-size="14" fill="#55657A">センサーで読み取る</text>
+                    <rect x="300" y="36" width="200" height="84" fill="#0B2540"/>
+                    <text x="400" y="72" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">判断する</text>
+                    <text x="400" y="100" text-anchor="middle" font-size="14" fill="#D3DEEA">何をするかを決める</text>
+                    <rect x="560" y="36" width="200" height="84" fill="#E6F0FA" stroke="#0066CC" stroke-width="1.5"/>
+                    <text x="660" y="72" text-anchor="middle" font-size="24" font-weight="900">動く</text>
+                    <text x="660" y="100" text-anchor="middle" font-size="14" fill="#55657A">モーターで物を動かす</text>
+                </g>
+                <g stroke="#0B2540" stroke-width="2.5" fill="none">
+                    <path d="M246 78h44"/><path d="M282 70l10 8-10 8"/>
+                    <path d="M506 78h44"/><path d="M542 70l10 8-10 8"/>
+                </g>
+                <g font-size="15">
+                    <text x="140" y="160" text-anchor="middle" font-weight="700">今日の授業では</text>
+                    <text x="140" y="186" text-anchor="middle">手首の micro:bit の</text>
+                    <text x="140" y="208" text-anchor="middle">加速度センサー</text>
+                    <text x="400" y="186" text-anchor="middle">動きを見分ける</text>
+                    <text x="400" y="208" text-anchor="middle">機械学習モデル</text>
+                    <text x="660" y="186" text-anchor="middle">ロボットベースの</text>
+                    <text x="660" y="208" text-anchor="middle">左右のモーター</text>
+                </g>
+                <path d="M40 136h720" stroke="#D5DCE5" stroke-width="1"/>
+            </g>
+        </svg>
+        <figcaption>フィジカル AI の 3 つの働きと、今日の授業でそれぞれを受け持つ部品</figcaption>
+    </figure>
+
+    <h2>手順</h2>
+    <ol class="todo">
+        <li>下のリンクから 1 つ選んで開き、そのロボットが「何を感じて」「何を判断して」「どう動いているか」をペアで話す</li>
+        <li>話したことを下のメモに書く</li>
+    </ol>
+    <ul class="links">
+        <li><a href="https://waymo.com/waymo-driver/" target="_blank" rel="noopener noreferrer"><strong>Waymo Driver</strong><span>カメラやレーダーで周りを読み取って走る自動運転の車（英語）</span><em>Waymo 公式 ↗</em></a></li>
+        <li><a href="https://www.aboutamazon.com/news/operations/how-amazon-deploys-robots-in-its-operations-facilities" target="_blank" rel="noopener noreferrer"><strong>Amazon の倉庫ロボット</strong><span>荷物を運ぶ・仕分ける・人のそばを自分で走るロボット（英語）</span><em>Amazon 公式 ↗</em></a></li>
+        <li><a href="https://www.nvidia.com/ja-jp/use-cases/humanoid-robots/" target="_blank" rel="noopener noreferrer"><strong>ヒューマノイド ロボット</strong><span>人の形をしたロボットを AI で動かす取り組み</span><em>NVIDIA 公式 ↗</em></a></li>
+    </ul>
+    <div class="memo">
+        <label for="m-s1">選んだロボットの「感じる・判断する・動く」</label>
+        <textarea id="m-s1" data-memo="STEP 1 選んだロボットの「感じる・判断する・動く」"></textarea>
+    </div>
+</section>
+
+<!-- ================= STEP 2 ================= -->
+<section class="step" data-title="ロボットを動かす">
+    <span class="label">STEP 2</span>
+    <h1>ロボットを動かす</h1>
+    <div class="goal"><span>ゴール</span><span>無線で届いた文字に合わせて、ロボットのタイヤが回るようにする</span></div>
+    <p>先に「動く」の部分を作ります。「ロボット」の micro:bit に、無線で文字を受け取ってモーターを回すプログラムを入れます。受け取る文字は <code>F</code>（前へ）・<code>L</code>（左へ）・<code>R</code>（右へ）・<code>S</code>（止まる）の 4 つです。</p>
+
+    <h2>手順</h2>
+    <ol class="todo">
+        <li>「ロボット」の micro:bit を USB でパソコンにつなぎ、<a href="https://makecode.microbit.org/" target="_blank" rel="noopener noreferrer">MakeCode</a> を開いて「新しいプロジェクト」を作る<small>プロジェクトの名前は robot など。本名は入れないでください。</small></li>
+        <li>画面の上にある「JavaScript」を押し、書いてある内容を全部消して、下のコードを貼り付ける<small>黒い枠をクリックするとコピーできます。</small></li>
+        <li>1 行目の <code>radio.setGroup(1)</code> の <code>1</code> を、自分たちの無線グループの番号に書き換える</li>
+        <li>画面の上の「ブロック」を押して、ブロックの表示に戻す。どんなブロックでできているかを見る</li>
+        <li>「ダウンロード」を押して micro:bit に書き込む。LED にチェックマークが出れば準備完了</li>
+    </ol>
+
+    <div class="code" role="button" tabindex="0" data-copy="code-robot">
+        <span class="code-head"><span>ロボット側｜無線で受け取って動く</span><span>クリックでコピー</span></span>
+        <pre id="code-robot">radio.setGroup(1)
+let speed = 500
+
+function drive(left: number, right: number) {
+    pins.digitalWritePin(DigitalPin.P13, 0)
+    pins.analogWritePin(AnalogPin.P15, left)
+    pins.digitalWritePin(DigitalPin.P14, 0)
+    pins.analogWritePin(AnalogPin.P16, right)
+}
+
+radio.onReceivedString(function (receivedString) {
+    if (receivedString == "F") {
+        drive(speed, speed)
+    } else if (receivedString == "L") {
+        drive(0, speed)
+    } else if (receivedString == "R") {
+        drive(speed, 0)
+    } else {
+        drive(0, 0)
+    }
+})
+
+drive(0, 0)
+basic.showIcon(IconNames.Yes)
+</pre>
+    </div>
+    <p class="note">モーターの速さは 0〜1023 の数値で決めます。<code>speed</code> を大きくすると速くなります。端子の番号（P13〜P16）と使い方は、スイッチエデュケーションが公開している<a href="https://switch-education.com/products/microbit-robobase-linesensor-spec/" target="_blank" rel="noopener noreferrer">ロボットベースの仕様</a>に合わせています。</p>
+
+    <details>
+        <summary>プログラムの読み方</summary>
+        <div class="details-body">
+            <div class="table-wrap"><table>
+                <thead><tr><th>部分</th><th>していること</th></tr></thead>
+                <tbody>
+                    <tr><th>drive(左, 右)</th><td>左のモーターと右のモーターに、それぞれの速さを伝える。0 にすると止まる</td></tr>
+                    <tr><th>無線で受信したとき</th><td>届いた文字が F なら両方を回す。L なら右だけ、R なら左だけを回す。それ以外なら止める</td></tr>
+                </tbody>
+            </table></div>
+        </div>
+    </details>
+    <details>
+        <summary>つまずいたら：「ダウンロード」しても書き込めない</summary>
+        <div class="details-body"><p>「ダウンロード」の横の「…」を押し、「デバイスを接続する」から micro:bit を選んでつなぎ直してください。USB ケーブルが充電専用だとつながらないので、別のケーブルも試してください。</p></div>
+    </details>
+</section>
+
+<!-- ================= STEP 3 ================= -->
+<section class="step" data-title="ルールで操縦する">
+    <span class="label">STEP 3</span>
+    <h1>ルールで操縦する</h1>
+    <div class="goal"><span>ゴール</span><span>手の傾きを if 文で見分けて、ロボットを操縦する</span></div>
+    <p>次に「感じる」と「判断する」を作ります。まずは、判断のしかたを人間がルールとして書く方法です。「手」の micro:bit の加速度センサーで傾きを読み取り、「この数値より大きく傾いたら前へ」というルールを if 文で書きます。</p>
+
+    <h2>手順</h2>
+    <ol class="todo">
+        <li>「手」の micro:bit を USB でつなぎ、MakeCode で新しいプロジェクトを作る<small>名前は hand など。</small></li>
+        <li>「JavaScript」に切り替えて、下のコードを貼り付ける。<code>radio.setGroup(1)</code> の番号を自分たちの番号に変える</li>
+        <li>「ブロック」に戻して中身を確かめ、「ダウンロード」で書き込む</li>
+        <li>「手」の micro:bit を USB から外して電池ボックスにつなぐ。ロボットも電池で動かし、床に置く</li>
+        <li>「手」の micro:bit を前や左右に傾けて、ロボットがどう動くかを確かめる。平らに戻すと止まる</li>
+        <li>動く向きが逆なら <code>&lt;</code> と <code>&gt;</code> を入れ替える。傾けてもなかなか動かないなら、<code>400</code> を小さくする</li>
+    </ol>
+
+    <div class="code" role="button" tabindex="0" data-copy="code-rule">
+        <span class="code-head"><span>手の側｜傾きをルールで見分けて送る</span><span>クリックでコピー</span></span>
+        <pre id="code-rule">radio.setGroup(1)
+
+basic.forever(function () {
+    if (input.acceleration(Dimension.Y) &lt; -400) {
+        radio.sendString("F")
+        basic.showArrow(ArrowNames.North, 0)
+    } else if (input.acceleration(Dimension.X) &lt; -400) {
+        radio.sendString("L")
+        basic.showArrow(ArrowNames.West, 0)
+    } else if (input.acceleration(Dimension.X) &gt; 400) {
+        radio.sendString("R")
+        basic.showArrow(ArrowNames.East, 0)
+    } else {
+        radio.sendString("S")
+        basic.clearScreen()
+    }
+    basic.pause(100)
+})
+</pre>
+    </div>
+    <p class="note">加速度センサーの値は、平らに置くと x と y が 0 に近く、傾けると −1023〜1023 の間で変わります。x は左右、y は前後の傾きです。</p>
+
+    <div class="memo">
+        <label for="m-s3">うまく操縦できた数値<span class="hint">最初の 400 から変えた場合は、いくつにしたか。変えた理由も書く</span></label>
+        <textarea id="m-s3" data-memo="STEP 3 うまく操縦できた数値と理由"></textarea>
+    </div>
+</section>
+
+<!-- ================= STEP 4 ================= -->
+<section class="step" data-title="ルールで書けない動き">
+    <span class="label">STEP 4</span>
+    <h1>ルールで書けない動き</h1>
+    <div class="goal"><span>ゴール</span><span>if 文のルールでは見分けにくい動きがあることを、自分で試して確かめる</span></div>
+    <p>傾きは、数値が大きいか小さいかで見分けられました。では、次の 3 つの動きはどうでしょうか。</p>
+    <div class="table-wrap"><table>
+        <thead><tr><th>動き</th><th>ロボットにさせたいこと</th></tr></thead>
+        <tbody>
+            <tr><th>手を前後に振る</th><td>前へ進む</td></tr>
+            <tr><th>手首をぐるぐる回す</th><td>その場で回る</td></tr>
+            <tr><th>何もしない</th><td>止まる</td></tr>
+        </tbody>
+    </table></div>
+
+    <h2>手順</h2>
+    <ol class="todo">
+        <li>試す前に予想を書く。「手を振る」と「手首を回す」を、STEP 3 のような if 文で見分けられると思うか。その理由も書く</li>
+        <li>「手」の micro:bit を USB でつなぎ、STEP 3 のプログラムを「JavaScript」で開く。<code>basic.pause(100)</code> の上に、下の 3 行を足して書き込み直す<small>加速度の値がパソコンに送られ、グラフで見られるようになります。</small></li>
+        <li>シミュレーターの下に出る「データを表示　デバイス」を押す。x・y・z の 3 本のグラフが動き出す</li>
+        <li>手を振る・手首を回す・何もしない をそれぞれやって、x・y・z のグラフの形を見比べる</li>
+        <li>「手を振る」と「手首を回す」を分けるルールを、言葉で書いてみる</li>
+    </ol>
+    <div class="code" role="button" tabindex="0" data-copy="code-serial">
+        <span class="code-head"><span>加速度をグラフで見るための 3 行</span><span>クリックでコピー</span></span>
+        <pre id="code-serial">    serial.writeValue("x", input.acceleration(Dimension.X))
+    serial.writeValue("y", input.acceleration(Dimension.Y))
+    serial.writeValue("z", input.acceleration(Dimension.Z))
+</pre>
+    </div>
+    <div class="memo">
+        <label for="m-s4a">予想<span class="hint">if 文で見分けられると思うか。その理由</span></label>
+        <textarea id="m-s4a" data-memo="STEP 4 予想"></textarea>
+    </div>
+    <div class="memo">
+        <label for="m-s4b">グラフを見て分かったこと<span class="hint">2 つの動きで、グラフのどこが違ったか。ルールは書けたか</span></label>
+        <textarea id="m-s4b" data-memo="STEP 4 グラフを見て分かったこと"></textarea>
+    </div>
+    <p>動きは、ある瞬間の数値ではなく、数値が時間とともにどう変わるかで決まります。これを人間が if 文で書き切るのは大変です。後半では、ルールを書く代わりに、動きの見本を集めてコンピュータに見分け方を学ばせます。</p>
+</section>
+
+<!-- ================= STEP 5 ================= -->
+<section class="step peak" data-part="後半：AI でロボットを動かす" data-title="動きを AI に覚えさせる">
+    <div class="head">
+        <span class="label">STEP 5</span>
+        <h1>動きを AI に覚えさせる</h1>
+        <p>micro:bit CreateAI を使って、自分たちの動きの見本を集め、動きを見分けるモデルを作ります。見本からコンピュータが見分け方を見つけるしくみを、機械学習といいます。</p>
+    </div>
+    <div class="goal"><span>ゴール</span><span>3 種類の動きを見分けるモデルを作り、テストする</span></div>
+
+    <h2>5-1　覚えさせる動きを決める</h2>
+    <p>ロボットにさせたいこと 3 つに、それぞれ動きを割り当てます。STEP 4 の動きを使っても、自分たちで考えてもかまいません。「何もしない」は必ず入れてください。止まる合図になります。</p>
+    <div class="table-wrap"><table>
+        <thead><tr><th>ロボットにさせたいこと</th><th>手の動き</th></tr></thead>
+        <tbody>
+            <tr><th>前へ進む</th><td><input type="text" data-memo="STEP 5 前へ進む動き" aria-label="前へ進むための手の動き" placeholder="例：手を前後に振る"></td></tr>
+            <tr><th>その場で回る</th><td><input type="text" data-memo="STEP 5 回る動き" aria-label="回るための手の動き" placeholder="例：手首をぐるぐる回す"></td></tr>
+            <tr><th>止まる</th><td><input type="text" data-memo="STEP 5 止まる動き" aria-label="止まるための手の動き" placeholder="例：何もしない"></td></tr>
+        </tbody>
+    </table></div>
+
+    <h2>5-2　つないで、見本を集める</h2>
+    <ol class="todo">
+        <li><a href="https://createai.microbit.org/?l=ja" target="_blank" rel="noopener noreferrer">micro:bit CreateAI</a> を開き、「新しいプロジェクト」を作る</li>
+        <li>画面の下の「接続」を押し、案内のとおりに「手」の micro:bit をつなぐ<small>USB でつないで見本集め用のプログラムを入れたあと、電池ボックスにつなぎ替えて Bluetooth でつなぎます。</small></li>
+        <li>「手」の micro:bit を手首に付ける。付ける向きは、このあとずっと同じにする</li>
+        <li>アクションの名前に 1 つ目の動きを入力し、赤い「記録」を押して、その動きをする。10 回以上記録する<small>記録は 1 回 1 秒です。1 人が動き、もう 1 人がパソコンを操作します。</small></li>
+        <li>「アクションを追加」を押し、2 つ目・3 つ目の動きも同じように 10 回以上記録する</li>
+        <li>動きそこねた記録は、× を押して消す</li>
+    </ol>
+    <figure>
+        <img src="../img/physical-ai/cai-samples.png" alt="CreateAI のデータサンプル画面。左にアクションの名前、右に記録した加速度のグラフが 10 個ずつ並び、右下にモデルのトレーニングのボタンがある" loading="lazy">
+        <figcaption>見本を集める画面（公式作品「AI ライトスイッチ」の見本データを開いたところ）。記録するたびに、x・y・z の 3 本線のグラフが増えます。</figcaption>
+    </figure>
+
+    <h2>5-3　学習させて、テストする</h2>
+    <ol class="todo">
+        <li>右下の「モデルのトレーニング」を押し、「トレーニング開始」を押す</li>
+        <li>「モデルのテスト」の画面に変わったら、3 つの動きを順番にやってみる</li>
+        <li>動きごとに「確実性」の ％ が上がり、「推定アクション」に正しい名前が出るかを確かめる</li>
+        <li>まちがえる動きがあったら、左上の「データサンプルを編集」で戻り、見本を足してもう一度トレーニングする</li>
+    </ol>
+    <div class="shots">
+        <figure>
+            <img src="../img/physical-ai/cai-train.png" alt="モデルのトレーニングの説明と、トレーニング開始のボタン" loading="lazy">
+            <figcaption>「トレーニング開始」を押すと、数秒でモデルができます。</figcaption>
+        </figure>
+        <figure>
+            <img src="../img/physical-ai/cai-test.png" alt="モデルのテスト画面。アクションごとの確実性のバーと、推定アクション、MakeCode で編集のボタンがある" loading="lazy">
+            <figcaption>テストの画面。確実性が「認識ポイント」をこえると、その動きだと判定されます。</figcaption>
+        </figure>
+    </div>
+
+    <div class="memo">
+        <label for="m-s5">テストの結果<span class="hint">よく当たった動き・まちがえた動き。見本を足したら、どう変わったか</span></label>
+        <textarea id="m-s5" data-memo="STEP 5 テストの結果"></textarea>
+    </div>
+
+    <details>
+        <summary>よく当たるモデルにするコツ</summary>
+        <div class="details-body">
+            <ul class="plain">
+                <li>同じ動きでも、速さや大きさを少しずつ変えて記録する</li>
+                <li>「何もしない」は、手を下ろした姿勢・机に置いた姿勢など、いくつかの姿勢で記録する</li>
+                <li>3 つの動きは、はっきり違うものにする。似た動きは見分けにくくなります</li>
+            </ul>
+        </div>
+    </details>
+    <details>
+        <summary>つまずいたら：micro:bit とつながらない</summary>
+        <div class="details-body"><p>micro:bit のうら面のリセットボタンを押してから、もう一度「接続」を押してください。パソコンに Bluetooth がない場合は、USB でつないだもう 1 台の micro:bit を中継に使う方法があります。先生に知らせてください。詳しくは<a href="https://microbit.org/get-started/user-guide/microbit-createai/" target="_blank" rel="noopener noreferrer">公式のユーザーガイド</a>（英語）にあります。</p></div>
+    </details>
+</section>
+
+<!-- ================= STEP 6 ================= -->
+<section class="step peak" data-title="AI をロボットにつなぐ">
+    <div class="head">
+        <span class="label">STEP 6</span>
+        <h1>AI をロボットにつなぐ</h1>
+        <p>STEP 5 で作ったモデルは、動きを見分けるだけです。見分けた結果を無線でロボットに送るプログラムを足して、「感じる・判断する・動く」をつなげます。</p>
+    </div>
+    <div class="goal"><span>ゴール</span><span>手の動きを AI が見分け、その結果でロボットが動く</span></div>
+
+    <figure>
+        <svg viewBox="0 0 800 190" role="img" aria-label="手首の micro:bit が加速度を読み取り、モデルが動きを見分け、F・L・S の文字を無線で送る。ロボットの micro:bit が文字を受け取り、モーターを回す。">
+            <rect width="800" height="190" fill="#fff"/>
+            <g font-family="'Zen Kaku Gothic New','Hiragino Sans',sans-serif" fill="#0B2540">
+                <rect x="30" y="30" width="330" height="130" fill="#E6F0FA" stroke="#0066CC" stroke-width="1.5"/>
+                <text x="46" y="56" font-size="15" font-weight="700">「手」の micro:bit</text>
+                <rect x="46" y="72" width="134" height="68" fill="#fff" stroke="#0B2540" stroke-width="1.2"/>
+                <text x="113" y="102" text-anchor="middle" font-size="13.5">加速度センサー</text>
+                <text x="113" y="124" text-anchor="middle" font-size="13" fill="#55657A">感じる</text>
+                <rect x="196" y="72" width="152" height="68" fill="#0B2540"/>
+                <text x="272" y="102" text-anchor="middle" font-size="13.5" fill="#fff">動きを見分けるモデル</text>
+                <text x="272" y="124" text-anchor="middle" font-size="13" fill="#D3DEEA">判断する</text>
+                <path d="M182 106h12" stroke="#0B2540" stroke-width="2"/>
+                <rect x="520" y="30" width="250" height="130" fill="#E6F0FA" stroke="#0066CC" stroke-width="1.5"/>
+                <text x="536" y="56" font-size="15" font-weight="700">「ロボット」の micro:bit</text>
+                <rect x="536" y="72" width="218" height="68" fill="#fff" stroke="#0B2540" stroke-width="1.2"/>
+                <text x="645" y="102" text-anchor="middle" font-size="15">左右のモーター</text>
+                <text x="645" y="124" text-anchor="middle" font-size="13" fill="#55657A">動く</text>
+                <path d="M366 106h142" stroke="#0B2540" stroke-width="2.5" stroke-dasharray="7 6"/>
+                <path d="M500 97l12 9-12 9" stroke="#0B2540" stroke-width="2.5" fill="none"/>
+                <text x="438" y="90" text-anchor="middle" font-size="14" font-weight="700">無線で文字を送る</text>
+                <text x="438" y="132" text-anchor="middle" font-size="14" font-family="'JetBrains Mono',monospace">F ・ L ・ S</text>
+            </g>
+        </svg>
+        <figcaption>今日作るしくみの全体。判断は「手」の micro:bit の中で行い、結果の文字だけをロボットに送ります。</figcaption>
+    </figure>
+
+    <h2>6-1　MakeCode を開く</h2>
+    <ol class="todo">
+        <li>「モデルのテスト」画面の右下にある「MakeCodeで編集」を押す。説明が出たら「閉じる」</li>
+        <li>ブロックの棚のいちばん上に「機械学習」が増えていることを確かめる<small>右の作業エリアには、動きごとの <span class="blk">ML の ○○ が開始したとき</span> がもう置かれています。</small></li>
+    </ol>
+    <figure>
+        <img src="../img/physical-ai/mc-ml-toolbox.png" alt="CreateAI から開いた MakeCode。棚の機械学習を開くと、ML の 不明 が開始したとき、ML 不明 が停止したとき、ML が 不明 を検出したとき、確実性(%) ML 不明 などのブロックが並んでいる" loading="lazy">
+        <figcaption>「機械学習」の棚。自分のモデルを開くと、「不明」のところで自分が付けた動きの名前を選べます（画面は公式作品「AI ライトスイッチ」を開いたところ）。</figcaption>
+    </figure>
+
+    <h2>6-2　見分けた結果を無線で送る</h2>
+    <ol class="todo">
+        <li>「無線」の棚から <span class="blk">無線のグループを設定</span> を出して、「最初だけ」の中に入れる。数字を自分たちの番号にする</li>
+        <li>「前へ進む」に決めた動きの <span class="blk">ML の ○○ が開始したとき</span> の中に、「無線」の棚の <span class="blk">無線で文字列を送信</span> を入れて、文字を <code>F</code> にする<small>最初から入っているアイコンの表示は残しておくと、何と判定されたかが LED で分かります。</small></li>
+        <li>「その場で回る」の動きには <code>L</code>、「止まる」の動きには <code>S</code> を送るブロックを、同じように入れる</li>
+        <li>もう 1 つ <span class="blk">ML の ○○ が開始したとき</span> を出して動きを「不明」にし、<code>S</code> を送るブロックを入れる<small>どの動きか分からないときは、止まるようにします。</small></li>
+        <li>シミュレーターの下の「ML イベント」で動きを選び、LED の表示が変わるかを確かめる</li>
+    </ol>
+    <figure>
+        <img src="../img/physical-ai/mc-radio-toolbox.png" alt="MakeCode の無線の棚。無線のグループを設定、無線で数値を送信、無線で文字列を送信などのブロックが並んでいる" loading="lazy">
+        <figcaption>「無線」の棚。使うのは <span class="blk">無線のグループを設定</span> と <span class="blk">無線で文字列を送信</span> の 2 つです。</figcaption>
+    </figure>
+
+    <h2>6-3　書き込んで動かす</h2>
+    <ol class="todo">
+        <li>「手」の micro:bit を USB でつなぎ、「ダウンロード」を押して、画面の案内のとおりに進める<small>モデルとプログラムが一緒に micro:bit に入ります。</small></li>
+        <li>USB を外して電池ボックスにつなぎ、STEP 5 と同じ向きで手首に付ける</li>
+        <li>ロボットを床に置き、3 つの動きをやってみる</li>
+    </ol>
+
+    <details>
+        <summary>公式の作品例との関係</summary>
+        <div class="details-body"><p>このステップの作り方は、micro:bit 公式の作品「<a href="https://microbit.org/ja/projects/make-it-code-it/ai-light-switch/" target="_blank" rel="noopener noreferrer">AI ライトスイッチ</a>」と同じです。公式の作品は、拍手で別の micro:bit の LED を点け、手を振ると消します。今日はその送り先を、LED からロボットのモーターに替えています。</p></div>
+    </details>
+    <details>
+        <summary>つまずいたら：手を動かしてもロボットが動かない</summary>
+        <div class="details-body">
+            <ul class="plain">
+                <li>「手」の micro:bit の LED に、動きのアイコンが出ているか。出ていなければ、モデルが動きを見分けられていません。STEP 5 に戻って見本を足してください。</li>
+                <li>アイコンは出るのにロボットが動かないなら、2 台の無線グループの番号が同じかを確かめてください。</li>
+                <li>ロボットの電池ボックスのスイッチが入っているかも確かめてください。</li>
+            </ul>
+        </div>
+    </details>
+</section>
+
+<!-- ================= STEP 7 ================= -->
+<section class="step" data-title="走らせて確かめる">
+    <span class="label">STEP 7</span>
+    <h1>走らせて確かめる</h1>
+    <div class="goal"><span>ゴール</span><span>AI が何回中何回正しく判定したかを数え、どんなときにまちがえるかを調べる</span></div>
+
+    <h2>手順</h2>
+    <ol class="todo">
+        <li>数える前に予想を書く。3 つの動きをそれぞれ 10 回やったとき、ロボットは何回正しく動くと思うか</li>
+        <li>動きを 10 回ずつやり、ロボットが正しく動いた回数を表に書く</li>
+        <li>となりのペアと「手」の micro:bit を交換し、相手のモデルでも同じように 10 回ずつ試す</li>
+        <li>予想と結果を比べて、気づいたことを書く</li>
+    </ol>
+    <div class="table-wrap"><table>
+        <thead><tr><th>動き</th><th>予想（10 回中）</th><th>自分たちのモデル</th><th>相手のペアのモデル</th></tr></thead>
+        <tbody>
+            <tr><th>前へ進む</th><td><input class="short" type="number" min="0" max="10" data-memo="STEP 7 前へ進む 予想" aria-label="前へ進む 予想"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 7 前へ進む 自分たち" aria-label="前へ進む 自分たちのモデル"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 7 前へ進む 相手" aria-label="前へ進む 相手のモデル"></td></tr>
+            <tr><th>その場で回る</th><td><input class="short" type="number" min="0" max="10" data-memo="STEP 7 回る 予想" aria-label="回る 予想"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 7 回る 自分たち" aria-label="回る 自分たちのモデル"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 7 回る 相手" aria-label="回る 相手のモデル"></td></tr>
+            <tr><th>止まる</th><td><input class="short" type="number" min="0" max="10" data-memo="STEP 7 止まる 予想" aria-label="止まる 予想"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 7 止まる 自分たち" aria-label="止まる 自分たちのモデル"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 7 止まる 相手" aria-label="止まる 相手のモデル"></td></tr>
+        </tbody>
+    </table></div>
+    <div class="memo">
+        <label for="m-s7">予想と結果を比べて気づいたこと<span class="hint">自分たちのモデルと相手のモデルで、当たる回数は違ったか。違ったのはなぜだと思うか</span></label>
+        <textarea id="m-s7" data-memo="STEP 7 予想と結果を比べて気づいたこと"></textarea>
+    </div>
+
+    <h2>チャレンジ：コースを走る</h2>
+    <p>床にスタートとゴールを決め、途中に障害物を 1 つ置きます。手の動きだけでロボットをゴールまで運んでください。</p>
+    <ul class="plain">
+        <li>「右へ回る」の動きを 4 つ目として足す。CreateAI に戻ってアクションを追加し、ロボット側は <code>R</code> で右に回ります</li>
+        <li>STEP 3 のルールで操縦したときと、どちらが思いどおりに動かせるかを比べる</li>
+    </ul>
+</section>
+
+<!-- ================= STEP 8 ================= -->
+<section class="step peak" data-title="まちがえても止まれるようにする">
+    <div class="head">
+        <span class="label">STEP 8</span>
+        <h1>まちがえても止まれるようにする</h1>
+        <p>画面の中の AI がまちがえても、出てくるのはまちがった文字や画像です。フィジカル AI がまちがえると、物が動いてぶつかります。まちがえることを前提に、止まるしくみを先に作っておく必要があります。</p>
+    </div>
+    <div class="goal"><span>ゴール</span><span>指示が届かなくなったら、ロボットが自分で止まるようにする</span></div>
+
+    <h2>8-1　今のロボットの弱点を見つける</h2>
+    <ol class="todo">
+        <li>試す前に予想を書く。ロボットが前へ進んでいる途中で、「手」の micro:bit の電池を抜いたら、ロボットはどうなると思うか</li>
+        <li>ロボットを広い場所に置いて前へ進ませ、実際に「手」の micro:bit の電池を抜く<small>ロボットが机から落ちたり壁にぶつかったりしないよう、1 人がすぐ持ち上げられるようにしておきます。</small></li>
+        <li>何が起きたか、なぜそうなったかを書く</li>
+    </ol>
+    <div class="memo">
+        <label for="m-s8a">予想と、実際に起きたこと</label>
+        <textarea id="m-s8a" data-memo="STEP 8 予想と、実際に起きたこと"></textarea>
+    </div>
+
+    <h2>8-2　止まるしくみを足す</h2>
+    <p>今のプログラムは、動きが始まったときに 1 回だけ文字を送ります。そのため、「止まれ」が届かなければ、ロボットは最後の指示のまま走り続けます。次の 2 つを足します。</p>
+    <div class="table-wrap"><table>
+        <thead><tr><th>どちらに</th><th>足すこと</th></tr></thead>
+        <tbody>
+            <tr><th>手の側</th><td>今の判定を、0.2 秒ごとにくり返し送り続ける</td></tr>
+            <tr><th>ロボット側</th><td>1 秒間なにも届かなかったら、自分で止まる</td></tr>
+        </tbody>
+    </table></div>
+
+    <ol class="todo">
+        <li>「手」の側の MakeCode で、<span class="blk">ML の ○○ が開始したとき</span> の中の <span class="blk">無線で文字列を送信</span> を全部外す</li>
+        <li>「基本」の <span class="blk">ずっと</span> の中に、「論理」の <span class="blk">もし〜なら〜でなければ</span> を入れ、＋ を押して条件を 3 つに増やす</li>
+        <li>条件に「機械学習」の棚の <span class="blk">ML が ○○ を検出したとき</span> を入れる。「前へ進む」の動きなら <code>F</code>、「回る」の動きなら <code>L</code>、でなければ <code>S</code> を送るようにする</li>
+        <li>最後に「基本」の <span class="blk">一時停止（ミリ秒）</span> を入れて 200 にし、書き込み直す</li>
+        <li>ロボット側の MakeCode を開き、「JavaScript」に切り替えて、下のコードに貼り替える。無線グループの番号を直して書き込む</li>
+        <li>8-1 と同じように電池を抜いて、ロボットが止まることを確かめる</li>
+    </ol>
+
+    <div class="code" role="button" tabindex="0" data-copy="code-robot2">
+        <span class="code-head"><span>ロボット側｜1 秒届かなければ止まる</span><span>クリックでコピー</span></span>
+        <pre id="code-robot2">radio.setGroup(1)
+let speed = 500
+let lastTime = 0
+
+function drive(left: number, right: number) {
+    pins.digitalWritePin(DigitalPin.P13, 0)
+    pins.analogWritePin(AnalogPin.P15, left)
+    pins.digitalWritePin(DigitalPin.P14, 0)
+    pins.analogWritePin(AnalogPin.P16, right)
+}
+
+radio.onReceivedString(function (receivedString) {
+    lastTime = input.runningTime()
+    if (receivedString == "F") {
+        drive(speed, speed)
+    } else if (receivedString == "L") {
+        drive(0, speed)
+    } else if (receivedString == "R") {
+        drive(speed, 0)
+    } else {
+        drive(0, 0)
+    }
+})
+
+basic.forever(function () {
+    if (input.runningTime() - lastTime &gt; 1000) {
+        drive(0, 0)
+    }
+    basic.pause(100)
+})
+
+drive(0, 0)
+basic.showIcon(IconNames.Yes)
+</pre>
+    </div>
+
+    <h2>8-3　考える</h2>
+    <div class="memo">
+        <label for="m-s8b">このロボットが、人のそばで荷物を運ぶ大きなロボットだったら、ほかにどんな「止まるしくみ」が必要ですか。</label>
+        <textarea id="m-s8b" data-memo="STEP 8 ほかに必要な「止まるしくみ」"></textarea>
+    </div>
+    <details>
+        <summary>もっと工夫する</summary>
+        <div class="details-body">
+            <ul class="plain">
+                <li>「手」の micro:bit の A ボタンを押している間は、判定に関係なく <code>S</code> を送る（非常停止ボタン）</li>
+                <li><span class="blk">確実性(%) ML ○○</span> を使い、確実性が 90 より大きいときだけ進むようにする</li>
+                <li>ロボットが動いている間は、ロボット側の LED に矢印を出して、周りの人に動いていることを知らせる</li>
+            </ul>
+        </div>
+    </details>
+</section>
+
+<!-- ================= STEP 9 ================= -->
+<section class="step" data-title="誰の何を助ける？">
+    <span class="label">STEP 9</span>
+    <h1>誰の何を助ける？</h1>
+    <div class="goal"><span>ゴール</span><span>「感じて、判断して、動く」しくみで、誰かの困りごとを助けるアイデアを考える</span></div>
+    <p>今日作ったのは、体の動きを感じて、AI が判断し、ロボットが動くしくみです。感じるもの（センサー）と動くもの（モーターや音、光）を取り替えると、ほかの場面にも使えます。</p>
+
+    <h2>参考：micro:bit 公式の作品例</h2>
+    <ul class="links">
+        <li><a href="https://microbit.org/ja/projects/make-it-code-it/ai-light-switch/" target="_blank" rel="noopener noreferrer"><strong>AI ライトスイッチ</strong><span>拍手で明かりを点け、手を振ると消す。今日のしくみの元になった作品</span><em>micro:bit 公式 ↗</em></a></li>
+        <li><a href="https://microbit.org/ja/projects/make-it-code-it/simple-ai-exercise-timer/" target="_blank" rel="noopener noreferrer"><strong>簡単な AI 運動タイマー</strong><span>運動している時間だけを AI が見分けて計る</span><em>micro:bit 公式 ↗</em></a></li>
+        <li><a href="https://microbit.org/ja/projects/make-it-code-it/ai-sports-data-logger/" target="_blank" rel="noopener noreferrer"><strong>AI スポーツデータ記録装置</strong><span>走った・歩いた・止まっていた時間を記録する</span><em>micro:bit 公式 ↗</em></a></li>
+        <li><a href="https://microbit.org/ja/projects/make-it-code-it/ai-storytelling-friend/" target="_blank" rel="noopener noreferrer"><strong>AI ストーリーテリングの友達</strong><span>動きに合わせて表情や音が変わる</span><em>micro:bit 公式 ↗</em></a></li>
+    </ul>
+
+    <h2>アイデアを書く</h2>
+    <div class="memo"><label for="m-s9a">誰の、どんな困りごと？</label><textarea id="m-s9a" data-memo="STEP 9 誰の、どんな困りごと"></textarea></div>
+    <div class="memo"><label for="m-s9b">何を感じて（センサー）、何を見分ける？</label><textarea id="m-s9b" data-memo="STEP 9 何を感じて、何を見分ける"></textarea></div>
+    <div class="memo"><label for="m-s9c">見分けたら、何を動かす？</label><textarea id="m-s9c" data-memo="STEP 9 見分けたら、何を動かす"></textarea></div>
+    <div class="memo"><label for="m-s9d">AI がまちがえたとき、何が起きる？ どうやって止める？</label><textarea id="m-s9d" data-memo="STEP 9 まちがえたときに起きることと、止め方"></textarea></div>
+</section>
+
+<!-- ================= STEP 10 ================= -->
+<section class="step" data-title="ふりかえり・片付け">
+    <span class="label">STEP 10</span>
+    <h1>ふりかえり・片付け</h1>
+    <div class="goal"><span>ゴール</span><span>今日のメモをまとめて提出し、機材を元に戻す</span></div>
+
+    <div class="memo"><label for="m-s10a">ルールで操縦する方法（STEP 3）と、AI に覚えさせる方法（STEP 5〜6）を比べて、それぞれの良いところと困るところは何でしたか。</label><textarea id="m-s10a" data-memo="STEP 10 ルールと AI の比較"></textarea></div>
+    <div class="memo"><label for="m-s10b">今日いちばん予想と違ったことは何でしたか。</label><textarea id="m-s10b" data-memo="STEP 10 いちばん予想と違ったこと"></textarea></div>
+
+    <h2>手順</h2>
+    <ol class="todo">
+        <li>下のボタンを押して、今日のメモを全部コピーする</li>
+        <li>先生に言われた提出先に貼り付けて提出する</li>
+        <li>電池ボックスのスイッチを切り、micro:bit・ロボットベース・ケーブルを元の箱に戻す</li>
+    </ol>
+    <p><button class="button" type="button" id="copy-memo">今日のメモを全部コピー</button></p>
+    <p class="note">メモはこのパソコンのブラウザに保存されています。共用のパソコンを使った場合は、提出のあと下のボタンで消してください。</p>
+    <p><button class="button ghost" type="button" id="clear-memo">メモとチェックを全部消す</button></p>
+</section>
+
+<div class="pager">
+    <button class="button ghost" type="button" id="prev">← 前へ</button>
+    <span class="spacer"></span>
+    <button class="button ghost" type="button" id="done">できた</button>
+    <button class="button" type="button" id="next">次へ →</button>
+</div>
+
+<footer>
+    <p>画面の図：micro:bit CreateAI（© Micro:bit Educational Foundation）と Microsoft MakeCode for micro:bit の画面を、授業の説明のために掲載しています。</p>
+    <p>ステップごとに進める構成は、山本 周 さんの「<a href="https://yamashu00.github.io/microbit-ai-lab/" target="_blank" rel="noopener noreferrer">micro:bit AI ラボ</a>」を参考にしました。</p>
+</footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+    'use strict';
+    var KEY = 'microbit-physical-ai-v1';
+    function $(id) { return document.getElementById(id); }
+    var state = { done: {}, checks: {}, memo: {} };
+    try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) state = saved; } catch (e) {}
+    state.done = state.done || {}; state.checks = state.checks || {}; state.memo = state.memo || {};
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+    var toastTimer;
+    function toast(text) {
+        var el = $('toast'); el.textContent = text; el.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
+    }
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+        return new Promise(function (resolve, reject) {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px';
+            document.body.appendChild(ta); ta.select();
+            var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta); ok ? resolve() : reject();
+        });
+    }
+
+    /* ---------- ステップの切り替えと目次 ---------- */
+    var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+    var navList = $('nav-list'), navButtons = [], current = 0, ol = null;
+    steps.forEach(function (step, i) {
+        step.id = 's' + i;
+        if (step.dataset.part) {
+            var part = document.createElement('div'); part.className = 'nav-part'; part.textContent = step.dataset.part;
+            navList.appendChild(part);
+            ol = document.createElement('ol'); navList.appendChild(ol);
+        }
+        var li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button';
+        var num = document.createElement('span'); num.className = 'num'; num.textContent = i;
+        var t = document.createElement('span'); t.textContent = step.dataset.title;
+        b.appendChild(num); b.appendChild(t);
+        b.addEventListener('click', function () { go(i); setMenu(false); });
+        li.appendChild(b); ol.appendChild(li); navButtons.push(b);
+    });
+
+    function refresh() {
+        var count = 0;
+        navButtons.forEach(function (b, i) {
+            var d = !!state.done[i]; if (d) count++;
+            b.classList.toggle('done', d);
+            if (i === current) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        });
+        $('progress-text').textContent = count + ' / ' + steps.length;
+        $('progress-fill').style.width = (count / steps.length * 100) + '%';
+        $('prev').style.visibility = current === 0 ? 'hidden' : 'visible';
+        $('next').style.visibility = current === steps.length - 1 ? 'hidden' : 'visible';
+        var doneBtn = $('done');
+        doneBtn.textContent = state.done[current] ? '✓ できた' : 'できた';
+        doneBtn.classList.toggle('done', !!state.done[current]);
+        doneBtn.classList.toggle('ghost', !state.done[current]);
+    }
+    function go(i, keepScroll) {
+        current = Math.max(0, Math.min(steps.length - 1, i));
+        steps.forEach(function (s, k) { s.classList.toggle('show', k === current); });
+        if (location.hash !== '#s' + current) history.replaceState(null, '', '#s' + current);
+        if (!keepScroll) window.scrollTo(0, 0);
+        refresh();
+    }
+    $('prev').addEventListener('click', function () { go(current - 1); });
+    $('next').addEventListener('click', function () { go(current + 1); });
+    $('done').addEventListener('click', function () {
+        state.done[current] = !state.done[current]; save(); refresh();
+        if (state.done[current] && current < steps.length - 1) go(current + 1);
+    });
+    window.addEventListener('hashchange', function () {
+        var m = /^#s(\d+)$/.exec(location.hash); if (m) go(parseInt(m[1], 10));
+    });
+
+    var nav = $('nav'), scrim = $('scrim'), openBtn = $('menu-open');
+    function setMenu(open) {
+        nav.classList.toggle('open', open); scrim.classList.toggle('open', open);
+        openBtn.setAttribute('aria-expanded', String(open));
+    }
+    openBtn.addEventListener('click', function () { setMenu(true); });
+    $('menu-close').addEventListener('click', function () { setMenu(false); });
+    scrim.addEventListener('click', function () { setMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+
+    /* ---------- 手順のチェック ---------- */
+    steps.forEach(function (step, si) {
+        Array.prototype.forEach.call(step.querySelectorAll('ol.todo > li'), function (li, k) {
+            var id = si + '-' + k;
+            li.setAttribute('role', 'checkbox'); li.tabIndex = 0;
+            function render() { var c = !!state.checks[id]; li.classList.toggle('checked', c); li.setAttribute('aria-checked', String(c)); }
+            function toggle() { state.checks[id] = !state.checks[id]; save(); render(); }
+            li.addEventListener('click', function (e) {
+                if (e.target.closest('a')) return;
+                if (String(window.getSelection()) !== '') return;
+                toggle();
+            });
+            li.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { if (e.target !== li) return; e.preventDefault(); toggle(); } });
+            render();
+        });
+    });
+
+    /* ---------- メモ ---------- */
+    var memoFields = Array.prototype.slice.call(document.querySelectorAll('[data-memo]'));
+    memoFields.forEach(function (f) {
+        var k = f.dataset.memo;
+        if (state.memo[k] !== undefined) f.value = state.memo[k];
+        f.addEventListener('input', function () { state.memo[k] = f.value; save(); });
+    });
+    $('copy-memo').addEventListener('click', function () {
+        var lines = ['micro:bit フィジカル AI 入門　メモ', ''];
+        memoFields.forEach(function (f) { lines.push('■ ' + f.dataset.memo); lines.push(f.value.trim() || '（未記入）'); lines.push(''); });
+        copyText(lines.join('\n')).then(function () { toast('メモをコピーしました'); }, function () { toast('コピーできませんでした'); });
+    });
+    $('clear-memo').addEventListener('click', function () {
+        if (!window.confirm('このパソコンに保存されているメモとチェックを全部消します。提出は済んでいますか？')) return;
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        location.hash = '#s0'; location.reload();
+    });
+
+    /* ---------- コードをクリックでコピー ---------- */
+    Array.prototype.forEach.call(document.querySelectorAll('.code[data-copy]'), function (block) {
+        block.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); block.click(); } });
+        block.addEventListener('click', function () {
+            if (String(window.getSelection()) !== '') return;
+            copyText($(block.getAttribute('data-copy')).textContent).then(function () {
+                toast('コードをコピーしました');
+            }, function () { toast('コピーできませんでした。文字を選択してコピーしてください'); });
+        });
+    });
+
+    var m = /^#s(\d+)$/.exec(location.hash);
+    go(m ? parseInt(m[1], 10) : 0, true);
+})();
+</script>
+</body>
+</html>
