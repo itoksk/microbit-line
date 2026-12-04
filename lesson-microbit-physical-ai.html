@@ -192,6 +192,34 @@ figcaption .credit { display: block; font-size: 13px; }
 }
 .note { font-size: 14.5px; color: var(--muted); max-width: none; }
 
+/* 数値の欄：入れた数値が、ページの中のコードに入る */
+.vals { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 8px 0 20px; padding: 16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.vals label { display: grid; gap: 4px; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.vals label code { font-weight: 400; font-size: 12.5px; justify-self: start; }
+.vals input { width: 112px; text-align: right; font-family: 'JetBrains Mono', monospace; }
+
+/* 組み立てる枠：足す行と消す行を、行の左のことばで示す */
+.build { margin: 12px 0 8px; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; overflow: hidden; }
+.build-head { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 18px; font-size: 12.5px; color: #9FB0C6; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.build-head b { font-weight: 700; }
+.build-head .k-add { color: #7BE0A6; }
+.build-head .k-del { color: #FF9AAA; }
+.build-head .k-copy { margin-left: auto; }
+.build { cursor: pointer; }
+.build:hover, .build:focus-visible { box-shadow: 0 0 0 3px rgba(11,92,214,0.35); outline: none; }
+.build-scroll { overflow-x: auto; padding: 12px 0; }
+.build-rows { min-width: max-content; font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; font-size: 13.5px; line-height: 1.75; }
+.row { display: grid; grid-template-columns: 54px 1fr; padding-right: 18px; min-height: 1.75em; }
+.row .tag { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 11.5px; font-weight: 700; text-align: center; -webkit-user-select: none; user-select: none; }
+.row .ln { white-space: pre; }
+.row.same { color: #8492A8; }
+.row.add { background: rgba(91,208,143,0.15); }
+.row.add .tag { color: #7BE0A6; }
+.row.del .tag { color: #FF9AAA; }
+.row.del .ln { color: #D98C98; text-decoration: line-through; }
+.row.add .cm, .code pre .cm { color: #8FA0B8; }
+.build .v, .code pre .v { color: #FFD479; font-weight: 600; }
+
 /* 表・入力 */
 .table-wrap { overflow-x: auto; margin: 16px 0 24px; }
 table { border-collapse: collapse; width: 100%; font-size: 16px; }
@@ -303,10 +331,17 @@ footer p { max-width: none; margin-bottom: 6px; }
 <div class="sheet">
 
 <!-- ================= STEP 0 ================= -->
-<section class="step" data-part="はじめに：micro:bit に慣れる" data-title="じゅんび">
+<section class="step" data-part="はじめに" data-title="じゅんび">
     <div class="title"><span class="led" data-n="0" aria-hidden="true"></span><div><span class="label">STEP 0</span><h1>じゅんび</h1></div></div>
     <div class="goal"><span>ゴール</span><span>必要なものをそろえ、ペアで使う無線グループの番号を決める</span></div>
-    <p>今日は 2 人 1 組で、micro:bit を 2 台使います。1 台は手首に付けて体の動きを読み取り、もう 1 台はロボットに載せてタイヤを動かします。最後には、自分たちの動きを覚えさせた AI でロボットを操縦します。</p>
+    <p>2 人 1 組で、micro:bit を 2 台使います。自分たちの手の動きを AI に覚えさせ、その AI でロボットを動かします。</p>
+    <div class="table-wrap"><table>
+        <thead><tr><th>micro:bit</th><th>付ける場所</th><th>役割</th></tr></thead>
+        <tbody>
+            <tr><th>手</th><td>手首</td><td>体の動きを読み取り、AI で見分けて、結果を無線で送る</td></tr>
+            <tr><th>ロボット</th><td>ロボットベース</td><td>届いた合図に合わせてタイヤを回す</td></tr>
+        </tbody>
+    </table></div>
     <p>手順の行は、終わったらクリックするとチェックが付きます。</p>
 
     <h2>ペアでそろえるもの</h2>
@@ -323,82 +358,23 @@ footer p { max-width: none; margin-bottom: 6px; }
         <li>2 台の micro:bit に、付せんなどで「手」「ロボット」と印を付ける</li>
         <li>先生から、自分たちのペアの無線グループの番号を聞いて、下に書く<small>無線グループはテレビのチャンネルのようなものです。同じ番号どうしだけが通信できます。他のペアと同じ番号にすると、相手のロボットも動いてしまいます。</small></li>
         <li>「ロボット」の micro:bit をロボットベースに差し込む</li>
+        <li>先生からスタート用のファイル（<code>physical-ai-start.hex</code>）を受け取るか、下のリンクからダウンロードする<small>覚えさせる動きの名前と、ロボットを動かすプログラムが最初から入っているファイルです。STEP 2 で開きます。</small></li>
     </ol>
+    <p><a class="pill" href="starter/physical-ai-start.hex" download>スタート用のファイルをダウンロード ↓</a></p>
     <div class="memo">
         <label for="m-group">自分たちの無線グループの番号</label>
-        <input class="short" type="number" id="m-group" data-memo="無線グループの番号" min="1" max="255" inputmode="numeric">
+        <input class="short" type="number" id="m-group" data-memo="無線グループの番号" data-val="group" min="1" max="255" inputmode="numeric">
     </div>
     <details>
         <summary>Safari や Firefox では使えない理由</summary>
-        <div class="details-body"><p>後半で使う micro:bit CreateAI は、ブラウザから USB や Bluetooth で micro:bit とつながります。この機能を持っているのが Chrome と Edge です。</p></div>
-    </details>
-    <h2>メモの残り方</h2>
-    <p>このページの入力欄に書いた予想や数値は、このパソコンのブラウザに自動で保存されます。ページを閉じても、同じパソコンの同じブラウザで開けば続きから書けます。最後の STEP 12 で、書いたメモをまとめてコピーし、先生が指定した場所に提出します。</p>
-</section>
-
-<!-- ================= STEP 1（導入） ================= -->
-<section class="step" data-title="LED に名前を出す">
-    <div class="title"><span class="led" data-n="1" aria-hidden="true"></span><div><span class="label">STEP 1</span><h1>LED に名前を出す</h1></div></div>
-    <div class="goal"><span>ゴール</span><span>micro:bit にプログラムを書き込み、LED に文字とアイコンを出す</span></div>
-    <p>最初に、micro:bit にプログラムを入れる流れを練習します。ブロックを並べてプログラムを作り、micro:bit に書き込んで、表の面にある 25 個の LED に文字を流します。</p>
-
-    <h2>手順</h2>
-    <ol class="todo">
-        <li>micro:bit を USB でパソコンにつなぎ、<a href="https://makecode.microbit.org/" target="_blank" rel="noopener noreferrer">MakeCode</a> を開いて「新しいプロジェクト」を作る<small>プロジェクトの名前は hello など。本名は入れないでください。</small></li>
-        <li>「基本」の棚から <span class="blk">文字列を表示</span> を出して、「最初だけ」の中に入れる</li>
-        <li><code>Hello!</code> のところを、ローマ字のニックネームに書き換える<small>LED に出せるのは、アルファベットと数字です。</small></li>
-        <li>「入力」の棚から <span class="blk">ボタン A が押されたとき</span> を出し、中に「基本」の <span class="blk">アイコンを表示</span> を入れる。好きなアイコンを選ぶ</li>
-        <li>画面の左にある micro:bit の絵（シミュレーター）で、文字が流れることと、A ボタンでアイコンが出ることを確かめる</li>
-        <li>「ダウンロード」を押して、micro:bit に書き込む<small>初めてのときは、micro:bit をつなぐ案内が出ます。案内のとおりに進めてください。</small></li>
-        <li>ペアのもう 1 人も、もう 1 台の micro:bit で同じことをする</li>
-    </ol>
-    <figure>
-        <div class="frame"><div class="frame-tab"><span>MakeCode　できあがり</span></div><div class="frame-body"><img class="natural" src="https://drive.google.com/thumbnail?id=1Kx4G5lvxxkmMgacjasA53jqBXEb3a2Bu&sz=w1600" data-local="img/physical-ai/blk-hello.png" alt="できあがりのブロック。最初だけ の中に 文字列を表示 Hello!。ボタン A が押されたとき にアイコンを表示。ボタン B が押されたとき に文字列を表示" loading="lazy"></div><div class="frame-actions"><a class="pill" href="https://makecode.microbit.org/" target="_blank" rel="noopener noreferrer">MakeCode を開く ↗</a></div></div>
-        <figcaption>できあがりの例。B ボタンにも、別の文字やアイコンを入れてみましょう。</figcaption>
-    </figure>
-    <details>
-        <summary>つまずいたら：「ダウンロード」しても書き込めない</summary>
-        <div class="details-body"><p>「ダウンロード」の横の「…」を押し、「デバイスを接続する」から micro:bit を選んでつなぎ直してください。USB ケーブルが充電専用だとつながらないので、別のケーブルも試してください。</p></div>
+        <div class="details-body"><p>今日使う micro:bit CreateAI は、ブラウザから USB や Bluetooth で micro:bit とつながります。この機能を持っているのが Chrome と Edge です。</p></div>
     </details>
 </section>
 
-<!-- ================= STEP 2（導入） ================= -->
-<section class="step" data-title="センサーを使ってみる">
-    <div class="title"><span class="led" data-n="2" aria-hidden="true"></span><div><span class="label">STEP 2</span><h1>センサーを使ってみる</h1></div></div>
-    <div class="goal"><span>ゴール</span><span>micro:bit を動かしたり暗くしたりすると、センサーの数値が変わることを確かめる</span></div>
-    <p>micro:bit には、動きや傾きを測る加速度センサーと、明るさを測るセンサーが入っています。センサーが測った結果は数値で出てきます。その数値を LED に表示して、自分の目で確かめます。</p>
-
-    <h2>手順</h2>
-    <ol class="todo">
-        <li>STEP 1 のプログラムに続けて作る。「入力」の棚から <span class="blk">ゆさぶられたとき</span> を出し、中に <span class="blk">アイコンを表示</span> を入れる</li>
-        <li><span class="blk">ボタン A が押されたとき</span> の中身を、「基本」の <span class="blk">数を表示</span> に入れ替える。数字のところに、「入力」の棚の <span class="blk">加速度 x</span> をはめ込む</li>
-        <li><span class="blk">ボタン B が押されたとき</span> を出し、<span class="blk">数を表示</span> に「入力」の棚の <span class="blk">明るさ</span> をはめ込む</li>
-        <li>「ダウンロード」で書き込み、micro:bit を振ってアイコンが出ることを確かめる</li>
-        <li>micro:bit を平らに持って A ボタンを押し、出た数を表に書く。左に傾けたとき、右に傾けたときも同じように調べる</li>
-        <li>B ボタンを押して明るさを調べる。LED の面を手でおおったときの数も調べる</li>
-    </ol>
-    <figure>
-        <div class="frame"><div class="frame-tab"><span>MakeCode　できあがり</span></div><div class="frame-body"><img class="natural" src="https://drive.google.com/thumbnail?id=1CCpDq0SIyQvmKEtwitFHz5jPb-LcCMsI&sz=w1600" data-local="img/physical-ai/blk-sensor.png" alt="できあがりのブロック。ボタン A が押されたとき に 数を表示 加速度 x。ボタン B が押されたとき に 数を表示 明るさ。ゆさぶられたとき に アイコンを表示" loading="lazy"></div><div class="frame-actions"><a class="pill" href="https://makecode.microbit.org/" target="_blank" rel="noopener noreferrer">MakeCode を開く ↗</a></div></div>
-        <figcaption>できあがりの形。加速度は −1023〜1023、明るさは 0〜255 の数で出てきます。</figcaption>
-    </figure>
-    <div class="table-wrap"><table>
-        <thead><tr><th>調べたこと</th><th>出た数</th></tr></thead>
-        <tbody>
-            <tr><th>平らに持って A ボタン</th><td><input class="short" type="number" data-memo="STEP 2 加速度 x 平ら" aria-label="平らに持ったときの加速度 x"></td></tr>
-            <tr><th>左に傾けて A ボタン</th><td><input class="short" type="number" data-memo="STEP 2 加速度 x 左に傾けた" aria-label="左に傾けたときの加速度 x"></td></tr>
-            <tr><th>右に傾けて A ボタン</th><td><input class="short" type="number" data-memo="STEP 2 加速度 x 右に傾けた" aria-label="右に傾けたときの加速度 x"></td></tr>
-            <tr><th>そのまま B ボタン</th><td><input class="short" type="number" data-memo="STEP 2 明るさ そのまま" aria-label="そのままの明るさ"></td></tr>
-            <tr><th>手でおおって B ボタン</th><td><input class="short" type="number" data-memo="STEP 2 明るさ 手でおおった" aria-label="手でおおったときの明るさ"></td></tr>
-        </tbody>
-    </table></div>
-    <p>左に傾けたときと右に傾けたときで、数のプラスとマイナスが変わります。この数は、STEP 5 でロボットを操縦するときに使います。</p>
-</section>
-
-<!-- ================= STEP 3 ================= -->
-<section class="step" data-part="前半：ルールでロボットを動かす" data-title="フィジカル AI ってなに？">
-    <div class="title"><span class="led" data-n="3" aria-hidden="true"></span><div><span class="label">STEP 3</span><h1>フィジカル AI ってなに？</h1></div></div>
+<!-- ================= STEP 1 ================= -->
+<section class="step" data-title="フィジカル AI ってなに？">
+    <div class="title"><span class="led" data-n="1" aria-hidden="true"></span><div><span class="label">STEP 1</span><h1>フィジカル AI ってなに？</h1></div></div>
     <div class="goal"><span>ゴール</span><span>フィジカル AI を「感じる・判断する・動く」の 3 つで説明できる</span></div>
-    <p>STEP 1 では LED を光らせ、STEP 2 ではセンサーで傾きや明るさを数値にしました。ここからは、この 2 つを AI でつなぎます。</p>
     <p>文章や画像を作る AI は、画面の中で働きます。これに対して、センサーで周りの様子を読み取り、判断して、モーターなどで実際に物を動かす AI を<strong>フィジカル AI</strong>と呼びます。ロボットや自動運転の車が代表的な例です。</p>
     <blockquote>カメラ、ロボット、自動運転車などの自律システムは、フィジカル AI により、物理世界において、認識、理解、推論し、複雑な行動の実行や調整ができるようになります。
         <cite>出典：NVIDIA 用語集「フィジカル AI とは？」 <a href="https://www.nvidia.com/ja-jp/glossary/physical-ai/" target="_blank" rel="noopener noreferrer">nvidia.com/ja-jp/glossary/physical-ai</a></cite>
@@ -450,196 +426,44 @@ footer p { max-width: none; margin-bottom: 6px; }
     </ul>
     <div class="memo">
         <label for="m-s1">選んだロボットの「感じる・判断する・動く」</label>
-        <textarea id="m-s1" data-memo="STEP 3 選んだロボットの「感じる・判断する・動く」"></textarea>
+        <textarea id="m-s1" data-memo="STEP 1 選んだロボットの「感じる・判断する・動く」"></textarea>
     </div>
 </section>
 
-<!-- ================= STEP 4 ================= -->
-<section class="step" data-title="ロボットを動かす">
-    <div class="title"><span class="led" data-n="4" aria-hidden="true"></span><div><span class="label">STEP 4</span><h1>ロボットを動かす</h1></div></div>
-    <div class="goal"><span>ゴール</span><span>無線で届いた文字に合わせて、ロボットのタイヤが回るようにする</span></div>
-    <p>先に「動く」の部分を作ります。「ロボット」の micro:bit に、無線で文字を受け取ってモーターを回すプログラムを入れます。受け取る文字は <code>F</code>（前へ）・<code>L</code>（左へ）・<code>R</code>（右へ）・<code>S</code>（止まる）の 4 つです。</p>
-
-    <h2>手順</h2>
-    <ol class="todo">
-        <li>「ロボット」の micro:bit を USB でパソコンにつなぎ、<a href="https://makecode.microbit.org/" target="_blank" rel="noopener noreferrer">MakeCode</a> を開いて「新しいプロジェクト」を作る<small>プロジェクトの名前は robot など。本名は入れないでください。</small></li>
-        <li>画面の上にある「JavaScript」を押し、書いてある内容を全部消して、下の黒い枠のコードを貼り付ける<small>黒い枠をクリックするとコピーできます。</small></li>
-        <li>1 行目の <code>radio.setGroup(1)</code> の <code>1</code> を、自分たちの無線グループの番号に書き換える</li>
-        <li>画面の上の「ブロック」を押して、ブロックの表示に戻す。下の図と同じ形になっていることを確かめる</li>
-        <li>「ダウンロード」を押して micro:bit に書き込む。LED にチェックマークが出れば準備完了</li>
-    </ol>
-
-    <figure>
-        <div class="frame"><div class="frame-tab"><span>MakeCode</span></div><div class="frame-body"><img src="https://drive.google.com/thumbnail?id=1eRia9MZhzMbUzwkUS53NYNkd-sK9cwsk&sz=w1600" data-local="img/physical-ai/blk-robot.png" alt="ロボット側のプログラムのブロック。最初だけ、無線で受信したとき、関数 drive の 3 つのかたまりでできている" loading="lazy"></div><div class="frame-actions"><a class="pill" href="https://makecode.microbit.org/" target="_blank" rel="noopener noreferrer">MakeCode を開く ↗</a></div></div>
-        <figcaption>ロボット側のプログラム。「無線で受信したとき」のかたまりが、届いた文字ごとにモーターの回し方を決めています。</figcaption>
-    </figure>
-    <div class="code" role="button" tabindex="0" data-copy="code-robot">
-        <span class="code-head"><span>ロボット側｜無線で受け取って動く</span><span>クリックでコピー</span></span>
-        <pre id="code-robot">radio.setGroup(1)
-let speed = 500
-
-function drive(left: number, right: number) {
-    pins.digitalWritePin(DigitalPin.P13, 0)
-    pins.analogWritePin(AnalogPin.P15, left)
-    pins.digitalWritePin(DigitalPin.P14, 0)
-    pins.analogWritePin(AnalogPin.P16, right)
-}
-
-radio.onReceivedString(function (receivedString) {
-    if (receivedString == "F") {
-        drive(speed, speed)
-    } else if (receivedString == "L") {
-        drive(0, speed)
-    } else if (receivedString == "R") {
-        drive(speed, 0)
-    } else {
-        drive(0, 0)
-    }
-})
-
-drive(0, 0)
-basic.showIcon(IconNames.Yes)
-</pre>
-    </div>
-    <p class="note">モーターの速さは 0〜1023 の数値で決めます。<code>speed</code> を大きくすると速くなります。端子の番号（P13〜P16）と使い方は、スイッチエデュケーションが公開している<a href="https://switch-education.com/products/microbit-robobase-linesensor-spec/" target="_blank" rel="noopener noreferrer">ロボットベースの仕様</a>に合わせています。</p>
-
-    <details>
-        <summary>プログラムの読み方</summary>
-        <div class="details-body">
-            <div class="table-wrap"><table>
-                <thead><tr><th>部分</th><th>していること</th></tr></thead>
-                <tbody>
-                    <tr><th>drive(左, 右)</th><td>左のモーターと右のモーターに、それぞれの速さを伝える。0 にすると止まる</td></tr>
-                    <tr><th>無線で受信したとき</th><td>届いた文字が F なら両方を回す。L なら右だけ、R なら左だけを回す。それ以外なら止める</td></tr>
-                </tbody>
-            </table></div>
-        </div>
-    </details>
-    <details>
-        <summary>つまずいたら：「ダウンロード」しても書き込めない</summary>
-        <div class="details-body"><p>「ダウンロード」の横の「…」を押し、「デバイスを接続する」から micro:bit を選んでつなぎ直してください。USB ケーブルが充電専用だとつながらないので、別のケーブルも試してください。</p></div>
-    </details>
-</section>
-
-<!-- ================= STEP 5 ================= -->
-<section class="step" data-title="ルールで操縦する">
-    <div class="title"><span class="led" data-n="5" aria-hidden="true"></span><div><span class="label">STEP 5</span><h1>ルールで操縦する</h1></div></div>
-    <div class="goal"><span>ゴール</span><span>手の傾きを if 文で見分けて、ロボットを操縦する</span></div>
-    <p>次に「感じる」と「判断する」を作ります。まずは、判断のしかたを人間がルールとして書く方法です。「手」の micro:bit の加速度センサーで傾きを読み取り、「この数値より大きく傾いたら前へ」というルールを if 文で書きます。</p>
-
-    <h2>手順</h2>
-    <ol class="todo">
-        <li>「手」の micro:bit を USB でつなぎ、MakeCode で新しいプロジェクトを作る<small>名前は hand など。</small></li>
-        <li>「JavaScript」に切り替えて、下の黒い枠のコードを貼り付ける。<code>radio.setGroup(1)</code> の番号を自分たちの番号に変える</li>
-        <li>「ブロック」に戻して下の図と同じ形になっていることを確かめ、「ダウンロード」で書き込む</li>
-        <li>「手」の micro:bit を USB から外して電池ボックスにつなぐ。ロボットも電池で動かし、床に置く</li>
-        <li>「手」の micro:bit を前や左右に傾けて、ロボットがどう動くかを確かめる。平らに戻すと止まる</li>
-        <li>動く向きが逆なら <code>&lt;</code> と <code>&gt;</code> を入れ替える。傾けてもなかなか動かないなら、<code>400</code> を小さくする</li>
-    </ol>
-
-    <figure>
-        <div class="frame"><div class="frame-tab"><span>MakeCode</span></div><div class="frame-body"><img class="natural" src="https://drive.google.com/thumbnail?id=1VktIip7hUwMLk-A380e_Bpq69bMtZ6i5&sz=w1600" data-local="img/physical-ai/blk-rule.png" alt="手の側のプログラムのブロック。ずっと の中で、加速度 y が -400 より小さければ F、加速度 x が -400 より小さければ L、400 より大きければ R、でなければ S を無線で送る" loading="lazy"></div><div class="frame-actions"><a class="pill" href="https://makecode.microbit.org/" target="_blank" rel="noopener noreferrer">MakeCode を開く ↗</a></div></div>
-        <figcaption>手の側のプログラム。「もし〜なら」の条件が、人間が決めたルールです。</figcaption>
-    </figure>
-    <div class="code" role="button" tabindex="0" data-copy="code-rule">
-        <span class="code-head"><span>手の側｜傾きをルールで見分けて送る</span><span>クリックでコピー</span></span>
-        <pre id="code-rule">radio.setGroup(1)
-
-basic.forever(function () {
-    if (input.acceleration(Dimension.Y) &lt; -400) {
-        radio.sendString("F")
-    } else if (input.acceleration(Dimension.X) &lt; -400) {
-        radio.sendString("L")
-    } else if (input.acceleration(Dimension.X) &gt; 400) {
-        radio.sendString("R")
-    } else {
-        radio.sendString("S")
-    }
-    basic.pause(100)
-})
-</pre>
-    </div>
-    <figure>
-        <div class="frame"><div class="frame-body white"><img class="natural" src="https://drive.google.com/thumbnail?id=1GvIQ9AD6eeZRXWb1NCSlnjYIHX2TsVdK&sz=w1600" data-local="img/physical-ai/off-axes.png" alt="micro:bit と、加速度センサーの x・y・z の向きを示す図。x は左右、y は前後、z は表と裏の向き" loading="lazy"></div></div>
-        <figcaption>加速度センサーが測る 3 つの向き。平らに置くと x と y は 0 に近く、傾けると −1023〜1023 の間で変わります。x は左右、y は前後の傾きです。<span class="credit">出典：Micro:bit Educational Foundation「<a href="https://microbit.org/get-started/user-guide/microbit-createai/" target="_blank" rel="noopener noreferrer">micro:bit CreateAI ユーザーガイド</a>」（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>）</span></figcaption>
-    </figure>
-
-    <div class="memo">
-        <label for="m-s3">うまく操縦できた数値<span class="hint">最初の 400 から変えた場合は、いくつにしたか。変えた理由も書く</span></label>
-        <textarea id="m-s3" data-memo="STEP 5 うまく操縦できた数値と理由"></textarea>
-    </div>
-</section>
-
-<!-- ================= STEP 6 ================= -->
-<section class="step" data-title="ルールで書けない動き">
-    <div class="title"><span class="led" data-n="6" aria-hidden="true"></span><div><span class="label">STEP 6</span><h1>ルールで書けない動き</h1></div></div>
-    <div class="goal"><span>ゴール</span><span>if 文のルールでは見分けにくい動きがあることを、自分で試して確かめる</span></div>
-    <p>傾きは、数値が大きいか小さいかで見分けられました。では、次の 3 つの動きはどうでしょうか。</p>
-    <div class="table-wrap"><table>
-        <thead><tr><th>動き</th><th>ロボットにさせたいこと</th></tr></thead>
-        <tbody>
-            <tr><th>手を前後に振る</th><td>前へ進む</td></tr>
-            <tr><th>手首をぐるぐる回す</th><td>その場で回る</td></tr>
-            <tr><th>何もしない</th><td>止まる</td></tr>
-        </tbody>
-    </table></div>
-
-    <h2>手順</h2>
-    <ol class="todo">
-        <li>試す前に予想を書く。「手を振る」と「手首を回す」を、STEP 5 のような if 文で見分けられると思うか。その理由も書く</li>
-        <li>「手」の micro:bit を USB でつなぎ、STEP 5 のプログラムを「JavaScript」で開く。<code>basic.pause(100)</code> の上に、下の 3 行を足して書き込み直す<small>加速度の値がパソコンに送られ、グラフで見られるようになります。</small></li>
-        <li>シミュレーターの下に出る「データを表示　デバイス」を押す。x・y・z の 3 本のグラフが動き出す</li>
-        <li>手を振る・手首を回す・何もしない をそれぞれやって、x・y・z のグラフの形を見比べる</li>
-        <li>「手を振る」と「手首を回す」を分けるルールを、言葉で書いてみる</li>
-    </ol>
-    <div class="code" role="button" tabindex="0" data-copy="code-serial">
-        <span class="code-head"><span>加速度をグラフで見るための 3 行</span><span>クリックでコピー</span></span>
-        <pre id="code-serial">    serial.writeValue("x", input.acceleration(Dimension.X))
-    serial.writeValue("y", input.acceleration(Dimension.Y))
-    serial.writeValue("z", input.acceleration(Dimension.Z))
-</pre>
-    </div>
-    <div class="memo">
-        <label for="m-s4a">予想<span class="hint">if 文で見分けられると思うか。その理由</span></label>
-        <textarea id="m-s4a" data-memo="STEP 6 予想"></textarea>
-    </div>
-    <div class="memo">
-        <label for="m-s4b">グラフを見て分かったこと<span class="hint">2 つの動きで、グラフのどこが違ったか。ルールは書けたか</span></label>
-        <textarea id="m-s4b" data-memo="STEP 6 グラフを見て分かったこと"></textarea>
-    </div>
-    <p>動きは、ある瞬間の数値ではなく、数値が時間とともにどう変わるかで決まります。これを人間が if 文で書き切るのは大変です。後半では、ルールを書く代わりに、動きの見本を集めてコンピュータに見分け方を学ばせます。</p>
-</section>
-
-<!-- ================= STEP 7 ================= -->
-<section class="step" data-part="後半：AI でロボットを動かす" data-title="動きを AI に覚えさせる">
-    <div class="title"><span class="led" data-n="7" aria-hidden="true"></span><div><span class="label">STEP 7</span><h1>動きを AI に覚えさせる</h1></div></div>
+<!-- ================= STEP 2 ================= -->
+<section class="step" data-part="つくる：AI でロボットを動かす" data-title="動きを AI に覚えさせる">
+    <div class="title"><span class="led" data-n="2" aria-hidden="true"></span><div><span class="label">STEP 2</span><h1>動きを AI に覚えさせる</h1></div></div>
     <div class="goal"><span>ゴール</span><span>3 種類の動きを見分けるモデルを作り、テストする</span></div>
     <p>micro:bit CreateAI を使って、自分たちの動きの見本を集め、動きを見分けるモデルを作ります。見本からコンピュータが見分け方を見つけるしくみを、機械学習といいます。</p>
     <figure>
         <div class="frame"><div class="frame-body flush"><a class="video" href="https://www.youtube.com/watch?v=zr76DdP3kdw" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/zr76DdP3kdw/maxresdefault.jpg" alt="micro:bit 公式の動画「AI ライトスイッチ」の最初の画面" loading="lazy"><span class="play" aria-hidden="true"></span></a></div><div class="frame-actions"><a class="pill" href="https://www.youtube.com/watch?v=zr76DdP3kdw" target="_blank" rel="noopener noreferrer">YouTube で動画を見る ↗</a><a class="pill" href="https://createai.microbit.org/?l=ja" target="_blank" rel="noopener noreferrer">micro:bit CreateAI を開く ↗</a></div></div>
-        <figcaption>micro:bit 公式の動画（英語・字幕あり）。画像を押すと YouTube が開きます。見本を集める、学習させる、テストする、MakeCode でプログラムを足す、という流れが見られます。このステップでは「テストする」までを行います。</figcaption>
+        <figcaption>micro:bit 公式の動画（英語・字幕あり）。画像を押すと YouTube が開きます。このステップでは、動画の中の「テストする」までを行います。</figcaption>
     </figure>
 
-    <h2><span class="sub-n">7-1</span>覚えさせる動きを決める</h2>
-    <p>ロボットにさせたいこと 3 つに、それぞれ動きを割り当てます。STEP 6 の動きを使っても、自分たちで考えてもかまいません。「何もしない」は必ず入れてください。止まる合図になります。「アクションの名前」は、7-2 で CreateAI に入力する名前です。</p>
+    <h2><span class="sub-n">2-1</span>覚えさせる動きを決める</h2>
+    <p>ロボットにさせたいこと 3 つに、手の動きを割り当てます。</p>
+    <ul class="plain">
+        <li>「何もしない」を必ず入れます。止まる合図になります。</li>
+        <li>アクションの名前 <code>go</code>・<code>turn</code>・<code>stop</code> は変えません。スタート用のファイルのプログラムが、この名前で書いてあります。</li>
+    </ul>
     <div class="table-wrap"><table>
         <thead><tr><th>ロボットにさせたいこと</th><th>アクションの名前</th><th>手の動き</th></tr></thead>
         <tbody>
-            <tr><th>前へ進む</th><td>進む</td><td><input type="text" data-memo="STEP 7 前へ進む動き" aria-label="前へ進むための手の動き" placeholder="例：手を前後に振る"></td></tr>
-            <tr><th>その場で回る</th><td>回る</td><td><input type="text" data-memo="STEP 7 回る動き" aria-label="回るための手の動き" placeholder="例：手首をぐるぐる回す"></td></tr>
-            <tr><th>止まる</th><td>停止</td><td><input type="text" data-memo="STEP 7 止まる動き" aria-label="止まるための手の動き" placeholder="例：何もしない"></td></tr>
+            <tr><th>前へ進む</th><td><code>go</code></td><td><input type="text" data-memo="STEP 2 前へ進む動き" aria-label="前へ進むための手の動き" placeholder="例：手を前後に振る"></td></tr>
+            <tr><th>その場で回る</th><td><code>turn</code></td><td><input type="text" data-memo="STEP 2 回る動き" aria-label="回るための手の動き" placeholder="例：手首をぐるぐる回す"></td></tr>
+            <tr><th>止まる</th><td><code>stop</code></td><td><input type="text" data-memo="STEP 2 止まる動き" aria-label="止まるための手の動き" placeholder="例：何もしない"></td></tr>
         </tbody>
     </table></div>
 
-    <h2><span class="sub-n">7-2</span>つないで、見本を集める</h2>
+    <h2><span class="sub-n">2-2</span>つないで、見本を集める</h2>
     <ol class="todo">
-        <li><a href="https://createai.microbit.org/?l=ja" target="_blank" rel="noopener noreferrer">micro:bit CreateAI</a> を開き、「新しいプロジェクト」を作る</li>
+        <li><a href="https://createai.microbit.org/?l=ja" target="_blank" rel="noopener noreferrer">micro:bit CreateAI</a> を開き、「インポート」を押して、STEP 0 で用意した <code>physical-ai-start.hex</code> を選ぶ<small>アクションの名前 <code>go</code>・<code>turn</code>・<code>stop</code> が並んだ画面が開きます。使い方の説明が出たら「閉じる」を押します。「インポート」が見つからないときは、画面の左上の「ホーム」を押すと出てきます。</small></li>
         <li>画面の下の「接続」を押し、案内のとおりに「手」の micro:bit をつなぐ<small>USB でつないで見本集め用のプログラムを入れたあと、電池ボックスにつなぎ替えて Bluetooth でつなぎます。</small></li>
         <li>「手」の micro:bit を手首に付ける。付ける向きは、このあとずっと同じにする</li>
-        <li>アクションの名前に「進む」と入力し、赤い「記録」を押して、前へ進むための動きをする。10 回以上記録する<small>記録は 1 回 1 秒です。1 人が動き、もう 1 人がパソコンを操作します。</small></li>
-        <li>「アクションを追加」を押し、名前を「回る」「停止」にして、残りの動きも同じように 10 回以上記録する</li>
+        <li>3 つのアクションに最初から 3 個ずつ入っている記録を、× を押して全部消す<small>ファイルを保存できるようにするための仮の記録です。自分たちの動きではないので、残しておくとモデルがまちがえやすくなります。</small></li>
+        <li><code>go</code> の行の赤い「記録」を押して、前へ進むための動きをする。10 回以上記録する<small>記録は 1 回 1 秒です。1 人が動き、もう 1 人がパソコンを操作します。</small></li>
+        <li><code>turn</code>、<code>stop</code> の行でも、同じように 10 回以上記録する</li>
         <li>動きそこねた記録は、× を押して消す</li>
-        <li>アクションの名前は、ここで決めたら変えない<small>あとで名前を変えると、STEP 8 で作るプログラムのブロックが「不明」に戻ってしまいます。</small></li>
     </ol>
     <figure>
         <div class="frame"><div class="frame-body flush"><img src="https://drive.google.com/thumbnail?id=10-ZDkIGQjxfDNnYiiWqLVttO530pchl6&sz=w1600" data-local="img/physical-ai/off-wrist.png" alt="LED にバツ印が表示された micro:bit を、バンドで手首に付けている写真" loading="lazy"></div></div>
@@ -650,7 +474,7 @@ basic.forever(function () {
         <figcaption>見本を集める画面（公式作品「AI ライトスイッチ」の見本データを開いたところ）。記録するたびに、x・y・z の 3 本線のグラフが増えます。</figcaption>
     </figure>
 
-    <h2><span class="sub-n">7-3</span>学習させて、テストする</h2>
+    <h2><span class="sub-n">2-3</span>学習させて、テストする</h2>
     <ol class="todo">
         <li>右下の「モデルのトレーニング」を押し、「トレーニング開始」を押す</li>
         <li>「モデルのテスト」の画面に変わったら、3 つの動きを順番にやってみる</li>
@@ -668,7 +492,7 @@ basic.forever(function () {
 
     <div class="memo">
         <label for="m-s5">テストの結果<span class="hint">よく当たった動き・まちがえた動き。見本を足したら、どう変わったか</span></label>
-        <textarea id="m-s5" data-memo="STEP 7 テストの結果"></textarea>
+        <textarea id="m-s5" data-memo="STEP 2 テストの結果"></textarea>
     </div>
 
     <details>
@@ -682,16 +506,20 @@ basic.forever(function () {
         </div>
     </details>
     <details>
+        <summary>スタート用のファイルがないとき</summary>
+        <div class="details-body"><p>CreateAI で「新しいプロジェクト」を作り、アクションの名前を半角の小文字で <code>go</code>・<code>turn</code>・<code>stop</code> と入力して記録します。プログラムは STEP 3 の「スタート用のファイルを使っていないとき」の手順で入れます。</p></div>
+    </details>
+    <details>
         <summary>つまずいたら：micro:bit とつながらない</summary>
         <div class="details-body"><p>micro:bit のうら面のリセットボタンを押してから、もう一度「接続」を押してください。パソコンに Bluetooth がない場合は、USB でつないだもう 1 台の micro:bit を中継に使う方法があります。先生に知らせてください。詳しくは<a href="https://microbit.org/get-started/user-guide/microbit-createai/" target="_blank" rel="noopener noreferrer">公式のユーザーガイド</a>（英語）にあります。</p></div>
     </details>
 </section>
 
-<!-- ================= STEP 8 ================= -->
+<!-- ================= STEP 3 ================= -->
 <section class="step peak" data-title="AI をロボットにつなぐ">
     <div class="head">
-        <div class="title"><span class="led" data-n="8" aria-hidden="true"></span><div><span class="label">STEP 8</span><h1>AI をロボットにつなぐ</h1></div></div>
-        <p>STEP 7 で作ったモデルは、動きを見分けるだけです。見分けた結果を無線でロボットに送るプログラムを足して、「感じる・判断する・動く」をつなげます。</p>
+        <div class="title"><span class="led" data-n="3" aria-hidden="true"></span><div><span class="label">STEP 3</span><h1>AI をロボットにつなぐ</h1></div></div>
+        <p>STEP 2 のモデルは、動きを見分けるだけです。見分けた結果を無線で送り、ロボットがタイヤを回すプログラムを 2 台に入れます。</p>
     </div>
     <div class="goal"><span>ゴール</span><span>手の動きを AI が見分け、その結果でロボットが動く</span></div>
 
@@ -719,43 +547,69 @@ basic.forever(function () {
                 <text x="438" y="132" text-anchor="middle" font-size="14" font-family="'JetBrains Mono',monospace">F ・ L ・ S</text>
             </g>
         </svg></div></div>
-        <figcaption>今日作るしくみの全体。判断は「手」の micro:bit の中で行い、結果の文字だけをロボットに送ります。</figcaption>
+        <figcaption>今日作るしくみの全体。判断は「手」の micro:bit の中で行い、結果の文字だけをロボットに送ります。F は前へ、L は左へ回る、S は止まる、の合図です。</figcaption>
     </figure>
 
-    <h2><span class="sub-n">8-1</span>MakeCode を開く</h2>
+    <h2><span class="sub-n">3-1</span>プログラムを開いて、番号を自分たちのものにする</h2>
+    <div class="vals">
+        <label>無線グループの番号 <code>GROUP</code><input type="number" inputmode="numeric" min="1" max="255" data-val="group"></label>
+        <label>モーターの速さ <code>SPEED</code><input type="number" inputmode="numeric" min="0" max="100" data-val="speed"></label>
+    </div>
     <ol class="todo">
-        <li>「モデルのテスト」画面の右下にある「MakeCodeで編集」を押す。説明が出たら「閉じる」</li>
-        <li>ブロックの棚のいちばん上に「機械学習」が増えていることを確かめる<small>右の作業エリアには、動きごとの <span class="blk">ML の ○○ が開始したとき</span> がもう置かれています。</small></li>
+        <li>「モデルのテスト」画面の右下にある「MakeCodeで編集」を押す。説明が出たら「閉じる」<small>下の黒い枠と同じプログラムが、Python というプログラミング言語で書かれた状態で開きます。</small></li>
+        <li>1 行目の <code>GROUP = 1</code> の数字を、自分たちの無線グループの番号に書き換える<small>上の欄に STEP 0 で書いた番号が入っていれば、黒い枠の 1 行目もその番号になっています。</small></li>
+        <li>プログラムを上から読み、「手の micro:bit がすること」と「ロボットの micro:bit がすること」がどこに書いてあるかをペアで確かめる</li>
     </ol>
-    <figure>
-        <div class="frame"><div class="frame-tab"><span>MakeCode</span></div><div class="frame-body flush"><img src="https://drive.google.com/thumbnail?id=1_tyq3jephVittrfWXN653J5JIp4-jdVq&sz=w1600" data-local="img/physical-ai/mc-ml-toolbox.png" alt="CreateAI から開いた MakeCode。棚の機械学習を開くと、ML の 不明 が開始したとき、ML 不明 が停止したとき、ML が 不明 を検出したとき、確実性(%) ML 不明 などのブロックが並んでいる" loading="lazy"></div></div>
-        <figcaption>「機械学習」の棚。自分のモデルを開くと、「不明」のところで自分が付けた動きの名前を選べます（画面は公式作品「AI ライトスイッチ」を開いたところ）。</figcaption>
-    </figure>
+    <div class="build" data-build="base" role="button" tabindex="0" aria-label="クリックすると、この段階の完成したプログラムをコピーします">
+        <div class="build-head"><span>STEP 3 ｜ 2 台の micro:bit に同じものを入れるプログラム</span><span class="k-copy">クリックで完成形をコピー</span></div>
+        <div class="build-scroll"><div class="build-rows"></div></div>
+    </div>
+    <p class="note">黒い枠をクリックすると、このプログラムがコピーされます。まちがえて消したときは、MakeCode の内容を全部消してから貼り付けます。</p>
 
-    <h2><span class="sub-n">8-2</span>見分けた結果を無線で送る</h2>
+    <h2><span class="sub-n">3-2</span>プログラムを読む</h2>
+    <p>手の動きは、次の文字になってロボットに届きます。</p>
+    <div class="table-wrap"><table>
+        <thead><tr><th>AI が見分けた動き</th><th>送る文字</th><th>ロボットのタイヤ（左, 右）</th><th>ロボットの動き</th></tr></thead>
+        <tbody>
+            <tr><th><code>go</code></th><td><code>F</code></td><td>SPEED, SPEED</td><td>前へ進む</td></tr>
+            <tr><th><code>turn</code></th><td><code>L</code></td><td>0, SPEED</td><td>左へ回る</td></tr>
+            <tr><th><code>stop</code></th><td><code>S</code></td><td>0, 0</td><td>止まる</td></tr>
+            <tr><th>どれか分からない</th><td><code>S</code></td><td>0, 0</td><td>止まる</td></tr>
+        </tbody>
+    </table></div>
+    <p>プログラムの中の命令は、次のときに動きます。画面の上の「ブロック」を押すと、同じプログラムをブロックでも見られます。<code>#</code> から右は、その行の説明です。</p>
+    <div class="table-wrap"><table>
+        <thead><tr><th>命令（Python）</th><th style="min-width:11em">ブロックでの名前</th><th style="min-width:14em">いつ動く？　何をする？</th><th>働く micro:bit</th></tr></thead>
+        <tbody>
+            <tr><th><code>ml.on_start(ml.event.go, …)</code></th><td>ML の go が開始したとき</td><td>AI が「go の動きが始まった」と見分けたとき。<code>F</code> を無線で送り、LED にも出す</td><td>手</td></tr>
+            <tr><th><code>radio.on_received_string(…)</code></th><td>無線で受信したとき</td><td>文字が届いたとき。文字に合わせてタイヤを回す。<code>S</code> なら両方のタイヤを止める</td><td>ロボット</td></tr>
+            <tr><th><code>curling.set_motor_speed(左, 右)</code></th><td>走る 左 ○ 右 ○</td><td>左右のタイヤを回す。速さは 0〜100 で、両方 0 にすると止まる</td><td>ロボット</td></tr>
+            <tr><th><code>input.on_button_pressed(Button.A, …)</code></th><td>ボタン A が押されたとき</td><td>A ボタンを押したとき。1 秒だけ前へ進む（ロボットが走るかを先に確かめる）</td><td>ロボット</td></tr>
+            <tr><th><code>radio.set_group(GROUP)</code></th><td>無線のグループを設定</td><td>電源が入ったとき。同じ番号の micro:bit どうしだけが通信する</td><td>両方</td></tr>
+        </tbody>
+    </table></div>
+
+    <h2><span class="sub-n">3-3</span>2 台に書き込んで動かす</h2>
     <ol class="todo">
-        <li>「無線」の棚から <span class="blk">無線のグループを設定</span> を出して、「最初だけ」の中に入れる。数字を自分たちの番号にする</li>
-        <li><span class="blk">ML の 進む が開始したとき</span> の中に、「無線」の棚の <span class="blk">無線で文字列を送信</span> を入れて、文字を <code>F</code> にする<small>最初から入っているアイコンの表示は残しておくと、何と判定されたかが LED で分かります。</small></li>
-        <li>「回る」には <code>L</code>、「停止」には <code>S</code> を送るブロックを、同じように入れる</li>
-        <li>「機械学習」の棚からもう 1 つ <span class="blk">ML の ○○ が開始したとき</span> を出して動きを「不明」にし、<code>S</code> を送るブロックを入れる<small>どの動きか分からないときは、止まるようにします。</small></li>
-        <li>下の図と見比べる。シミュレーターの下の「ML イベント」で動きを選び、LED の表示が変わるかも確かめる</li>
+        <li>「ロボット」の micro:bit を USB でつなぎ、「ダウンロード」を押して、画面の案内のとおりに進める<small>モデルとプログラムが一緒に micro:bit に入ります。</small></li>
+        <li>ロボットの電池ボックスのスイッチを入れて床に置き、A ボタンを押す。1 秒だけ前に進んで止まることを確かめる</li>
+        <li>USB を「手」の micro:bit につなぎ替えて、同じプログラムを「ダウンロード」で書き込む<small>つなぐ micro:bit を選び直す画面が出たら、「手」の micro:bit を選びます。</small></li>
+        <li>「手」の micro:bit を USB から外して電池ボックスにつなぎ、STEP 2 と同じ向きで手首に付ける</li>
+        <li>3 つの動きをやってみる。「手」の LED に <code>F</code>・<code>L</code>・<code>S</code> が出て、ロボットが進む・回る・止まることを確かめる</li>
     </ol>
-    <figure>
-        <div class="frame"><div class="frame-tab"><span>MakeCode　できあがり</span></div><div class="frame-body"><img src="https://drive.google.com/thumbnail?id=1cA_AM_RXfk06C7AaZWDSE4LM0TyB7pNW&sz=w1600" data-local="img/physical-ai/blk-ml-start.png" alt="できあがりのブロック。最初だけ に 無線のグループを設定。ML の 進む が開始したとき は F、回る は L、停止 と 不明 は S を無線で文字列を送信する" loading="lazy"></div></div>
-        <figcaption>できあがりの形。アイコンや矢印の表示は、自分の画面に最初から入っているものと違っていてもかまいません。</figcaption>
-    </figure>
-    <figure>
-        <div class="frame"><div class="frame-tab"><span>MakeCode</span></div><div class="frame-body flush"><img src="https://drive.google.com/thumbnail?id=1cw80JRKz3rsWKBL7r2EFkPlTKXtrEHoE&sz=w1600" data-local="img/physical-ai/mc-radio-toolbox.png" alt="MakeCode の無線の棚。無線のグループを設定、無線で数値を送信、無線で文字列を送信などのブロックが並んでいる" loading="lazy"></div></div>
-        <figcaption>「無線」の棚。使うのは <span class="blk">無線のグループを設定</span> と <span class="blk">無線で文字列を送信</span> の 2 つです。</figcaption>
-    </figure>
+    <p class="note">ロボットの micro:bit の LED にも、文字が出ることがあります。同じモデルが入っているためで、ロボットの動きには関係しません。</p>
 
-    <h2><span class="sub-n">8-3</span>書き込んで動かす</h2>
-    <ol class="todo">
-        <li>「手」の micro:bit を USB でつなぎ、「ダウンロード」を押して、画面の案内のとおりに進める<small>モデルとプログラムが一緒に micro:bit に入ります。</small></li>
-        <li>USB を外して電池ボックスにつなぎ、STEP 7 と同じ向きで手首に付ける</li>
-        <li>ロボットを床に置き、3 つの動きをやってみる</li>
-    </ol>
-
+    <details>
+        <summary>スタート用のファイルを使っていないとき</summary>
+        <div class="details-body">
+            <ol class="plain">
+                <li>MakeCode の左の一覧で「拡張機能」を押し、検索の欄に <code>https://makecode.microbit.org/31054-33237-88937-15896</code> を貼り付けて Enter キーを押す。出てきた「プログラミングカーリング」を選ぶ。左の一覧に「カーリング」が増えます。</li>
+                <li>画面の上の「ブロック」の右にある ▾ を押して、「Python」を選ぶ。</li>
+                <li>書いてある内容を全部消し、上の黒い枠をクリックしてコピーしたプログラムを貼り付ける。</li>
+            </ol>
+            <p>「プログラミングカーリング」は、スイッチエデュケーションが公開している、このロボットのモーターを動かす命令（<code>curling</code>）の入ったプロジェクトです。この方法で入れたときは、<code>on_forever</code> という名前の関数を自分で作るとエラーになります。別の名前を付けてください。</p>
+        </div>
+    </details>
     <details>
         <summary>公式の作品例との関係</summary>
         <div class="details-body"><p>このステップの作り方は、micro:bit 公式の作品「<a href="https://microbit.org/ja/projects/make-it-code-it/ai-light-switch/" target="_blank" rel="noopener noreferrer">AI ライトスイッチ</a>」と同じです。公式の作品は、拍手で別の micro:bit の LED を点け、手を振ると消します。今日はその送り先を、LED からロボットのモーターに替えています。</p></div>
@@ -764,56 +618,89 @@ basic.forever(function () {
         <summary>つまずいたら：手を動かしてもロボットが動かない</summary>
         <div class="details-body">
             <ul class="plain">
-                <li>「手」の micro:bit の LED に、動きのアイコンが出ているか。出ていなければ、モデルが動きを見分けられていません。STEP 7 に戻って見本を足してください。</li>
-                <li>アイコンは出るのにロボットが動かないなら、2 台の無線グループの番号が同じかを確かめてください。</li>
-                <li>ロボットの電池ボックスのスイッチが入っているかも確かめてください。</li>
+                <li>ロボットの A ボタンを押して、1 秒進むか。進まなければ、ロボットの電池ボックスのスイッチと、micro:bit の差し込みを確かめてください。</li>
+                <li>「手」の micro:bit の LED に、<code>F</code>・<code>L</code>・<code>S</code> の文字が出ているか。動いても文字が変わらなければ、モデルが動きを見分けられていません。STEP 2 に戻って見本を足してください。</li>
+                <li>文字は出るのにロボットが動かないなら、2 台に同じプログラム（同じ <code>GROUP</code> の番号）を書き込んだかを確かめてください。</li>
+                <li>MakeCode のコードに赤い波線が出ているなら、<code>ml.event.</code> の後ろの名前が CreateAI のアクションの名前と同じかを確かめてください。</li>
             </ul>
+        </div>
+    </details>
+    <details>
+        <summary>つまずいたら：行を書き換えたら動かなくなった</summary>
+        <div class="details-body">
+            <ul class="plain">
+                <li>行の先頭の空白（字下げ）が、黒い枠と同じ数になっているか。字下げは半角の空白 4 つ分です。Backspace キーで 4 つ分戻り、Tab キーで 4 つ分進みます。</li>
+                <li><code>ml.on_start(…)</code> や <code>radio.on_received_string(…)</code> の行は、字下げなしです。字下げされていると、赤い波線は出ないのに何も起きなくなります。</li>
+                <li>全角の文字や全角の空白が混ざっていないか。数字・かっこ・引用符（<code>"</code>）は、日本語入力を切ってから打ちます。</li>
+                <li>直せないときは、黒い枠をクリックしてコピーし、全部消してから貼り付け直します。</li>
+            </ul>
+        </div>
+    </details>
+    <details>
+        <summary>つまずいたら：「ダウンロード」しても書き込めない</summary>
+        <div class="details-body"><p>「ダウンロード」の横の「…」を押し、「デバイスを接続する」から micro:bit を選んでつなぎ直してください。USB ケーブルが充電専用だとつながらないので、別のケーブルも試してください。</p></div>
+    </details>
+</section>
+
+<!-- ================= STEP 4 ================= -->
+<section class="step" data-title="走らせて、変えて試す">
+    <div class="title"><span class="led" data-n="4" aria-hidden="true"></span><div><span class="label">STEP 4</span><h1>走らせて、変えて試す</h1></div></div>
+    <div class="goal"><span>ゴール</span><span>手の動きでロボットを操り、ほかのペアのモデルや、数字を変えたプログラムでは動きがどう変わるかを確かめる</span></div>
+
+    <h2><span class="sub-n">4-1</span>相手のペアのモデルを試す</h2>
+    <ol class="todo">
+        <li>3 つの動きをくり返して、ロボットが思ったとおりに進む・回る・止まるかを見る</li>
+        <li>となりのペアと「手」の micro:bit を交換し、相手のモデルでも同じ動きをやってみる<small>相手のモデルは、相手の動きの見本で学習しています。自分の動きでも同じように当たるかを見ます。交換する間だけ、相手のロボットを動かすことになります。</small></li>
+        <li>micro:bit を元に戻し、気づいたことを書く</li>
+    </ol>
+    <div class="memo">
+        <label for="m-s7">相手のモデルを試して気づいたこと<span class="hint">自分たちのモデルと当たり方は違ったか。違ったのはなぜだと思うか</span></label>
+        <textarea id="m-s7" data-memo="STEP 4 相手のモデルを試して気づいたこと"></textarea>
+    </div>
+
+    <h2><span class="sub-n">4-2</span>プログラムを変えて、動きの違いを見る</h2>
+    <p>MakeCode のプログラムを 1 か所だけ変え、2 台に書き込み直して、ロボットの動きがどう変わるかを見ます。</p>
+    <div class="table-wrap"><table>
+        <thead><tr><th>変えるところ</th><th>試すこと</th></tr></thead>
+        <tbody>
+            <tr><th><code>SPEED = 80</code></th><td>数字を 50 や 100 にする。速さのほかに、止まるまでの距離や曲がり方は変わるか</td></tr>
+            <tr><th><code>on_ml_turn</code> の中の <code>"L"</code></th><td><code>"R"</code> にする（2 か所）。回る向きはどうなるか</td></tr>
+            <tr><th><code>on_ml_unknown</code> の中の <code>"S"</code></th><td><code>"F"</code> にする（2 か所）。「どれか分からない」ときに進むロボットは、使いやすいか</td></tr>
+        </tbody>
+    </table></div>
+    <p class="note">試し終わったら、変えたところを元に戻してください（<code>SPEED</code> は気に入った数字のままでかまいません）。STEP 5 は、元のプログラムに行を足していきます。</p>
+
+    <h2>チャレンジ：障害物コース</h2>
+    <p>床にスタートとゴールを決め、途中に障害物を置きます。手の動きだけでロボットをゴールまで運んでください。</p>
+    <details>
+        <summary>右にも回れるようにする</summary>
+        <div class="details-body">
+            <ol class="plain">
+                <li>CreateAI の「データサンプルを編集」に戻り、アクション <code>right</code> を追加する。</li>
+                <li>見本を記録して、トレーニングし直す。</li>
+                <li>プログラムに、<code>on_ml_turn</code> の 4 行をまねて、<code>ml.event.right</code> のときに <code>R</code> を送る 4 行を足す。</li>
+                <li>STEP 5 まで進んでいる場合は、<code>send_action</code> の中にも <code>elif ml.is_detected(ml.event.right):</code> と <code>radio.send_string("R")</code> の 2 行を足す。</li>
+            </ol>
+        </div>
+    </details>
+    <details>
+        <summary>コラム：ロボットが自分で感じて動くと、もっとフィジカル AI に近づく</summary>
+        <div class="details-body">
+            <p>今日のロボットは、人の手の動きを感じて動きます。ロボット自身は、周りのことを何も感じていません。自動運転の車や倉庫のロボットは、自分に付いたカメラやセンサーで周りを感じて、自分で動きを決めています。</p>
+            <p>今日のしくみでも、micro:bit をロボットに載せたまま「持ち上げられた」「ぶつかった」といった動きを覚えさせれば、ロボットが自分で気づいて止まるようにできます。ただし、タイヤが回るときのゆれも加速度センサーに入るので、見分けるのはむずかしくなります。本物のロボットが多くのセンサーと大量の見本を使っているのは、このためです。</p>
         </div>
     </details>
 </section>
 
-<!-- ================= STEP 9 ================= -->
-<section class="step" data-title="走らせて確かめる">
-    <div class="title"><span class="led" data-n="9" aria-hidden="true"></span><div><span class="label">STEP 9</span><h1>走らせて確かめる</h1></div></div>
-    <div class="goal"><span>ゴール</span><span>AI が何回中何回正しく判定したかを数え、どんなときにまちがえるかを調べる</span></div>
-
-    <h2>手順</h2>
-    <ol class="todo">
-        <li>数える前に予想を書く。3 つの動きをそれぞれ 10 回やったとき、ロボットは何回正しく動くと思うか</li>
-        <li>動きを 10 回ずつやり、ロボットが正しく動いた回数を表に書く</li>
-        <li>となりのペアと「手」の micro:bit を交換し、相手のモデルでも同じように 10 回ずつ試す</li>
-        <li>予想と結果を比べて、気づいたことを書く</li>
-    </ol>
-    <div class="table-wrap"><table>
-        <thead><tr><th>動き</th><th>予想（10 回中）</th><th>自分たちのモデル</th><th>相手のペアのモデル</th></tr></thead>
-        <tbody>
-            <tr><th>前へ進む</th><td><input class="short" type="number" min="0" max="10" data-memo="STEP 9 前へ進む 予想" aria-label="前へ進む 予想"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 9 前へ進む 自分たち" aria-label="前へ進む 自分たちのモデル"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 9 前へ進む 相手" aria-label="前へ進む 相手のモデル"></td></tr>
-            <tr><th>その場で回る</th><td><input class="short" type="number" min="0" max="10" data-memo="STEP 9 回る 予想" aria-label="回る 予想"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 9 回る 自分たち" aria-label="回る 自分たちのモデル"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 9 回る 相手" aria-label="回る 相手のモデル"></td></tr>
-            <tr><th>止まる</th><td><input class="short" type="number" min="0" max="10" data-memo="STEP 9 止まる 予想" aria-label="止まる 予想"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 9 止まる 自分たち" aria-label="止まる 自分たちのモデル"></td><td><input class="short" type="number" min="0" max="10" data-memo="STEP 9 止まる 相手" aria-label="止まる 相手のモデル"></td></tr>
-        </tbody>
-    </table></div>
-    <div class="memo">
-        <label for="m-s7">予想と結果を比べて気づいたこと<span class="hint">自分たちのモデルと相手のモデルで、当たる回数は違ったか。違ったのはなぜだと思うか</span></label>
-        <textarea id="m-s7" data-memo="STEP 9 予想と結果を比べて気づいたこと"></textarea>
-    </div>
-
-    <h2>チャレンジ：コースを走る</h2>
-    <p>床にスタートとゴールを決め、途中に障害物を 1 つ置きます。手の動きだけでロボットをゴールまで運んでください。</p>
-    <ul class="plain">
-        <li>「右へ回る」の動きを 4 つ目として足す。CreateAI に戻ってアクションを追加し、ロボット側は <code>R</code> で右に回ります</li>
-        <li>STEP 5 のルールで操縦したときと、どちらが思いどおりに動かせるかを比べる</li>
-    </ul>
-</section>
-
-<!-- ================= STEP 10 ================= -->
+<!-- ================= STEP 5 ================= -->
 <section class="step peak" data-title="まちがえても止まれるようにする">
     <div class="head">
-        <div class="title"><span class="led" data-n="10" aria-hidden="true"></span><div><span class="label">STEP 10</span><h1>まちがえても止まれるようにする</h1></div></div>
-        <p>画面の中の AI がまちがえても、出てくるのはまちがった文字や画像です。フィジカル AI がまちがえると、物が動いてぶつかります。まちがえることを前提に、止まるしくみを先に作っておく必要があります。</p>
+        <div class="title"><span class="led" data-n="5" aria-hidden="true"></span><div><span class="label">STEP 5</span><h1>まちがえても止まれるようにする</h1></div></div>
+        <p>画面の中の AI がまちがえても、出てくるのはまちがった文字や画像です。フィジカル AI がまちがえると、物が動いてぶつかります。そこで、止まるしくみを先に作っておきます。</p>
     </div>
     <div class="goal"><span>ゴール</span><span>指示が届かなくなったら、ロボットが自分で止まるようにする</span></div>
 
-    <h2><span class="sub-n">10-1</span>今のロボットの弱点を見つける</h2>
+    <h2><span class="sub-n">5-1</span>今のロボットの弱点を見つける</h2>
     <ol class="todo">
         <li>試す前に予想を書く。ロボットが前へ進んでいる途中で、「手」の micro:bit の電池を抜いたら、ロボットはどうなると思うか</li>
         <li>ロボットを広い場所に置いて前へ進ませ、実際に「手」の micro:bit の電池を抜く<small>ロボットが机から落ちたり壁にぶつかったりしないよう、1 人がすぐ持ち上げられるようにしておきます。</small></li>
@@ -821,94 +708,73 @@ basic.forever(function () {
     </ol>
     <div class="memo">
         <label for="m-s8a">予想と、実際に起きたこと</label>
-        <textarea id="m-s8a" data-memo="STEP 10 予想と、実際に起きたこと"></textarea>
+        <textarea id="m-s8a" data-memo="STEP 5 予想と、実際に起きたこと"></textarea>
     </div>
 
-    <h2><span class="sub-n">10-2</span>止まるしくみを足す</h2>
-    <p>今のプログラムは、動きが始まったときに 1 回だけ文字を送ります。そのため、「止まれ」が届かなければ、ロボットは最後の指示のまま走り続けます。次の 2 つを足します。</p>
+    <h2><span class="sub-n">5-2</span>止まるしくみを足す</h2>
+    <p>今のプログラムは、見分けた動きが変わったときに 1 回だけ文字を送ります。そのため、「止まれ」が届かなければ、ロボットは最後の指示のまま走り続けます。次の 2 つを足します。</p>
     <div class="table-wrap"><table>
-        <thead><tr><th>どちらに</th><th>足すこと</th></tr></thead>
+        <thead><tr><th>働く micro:bit</th><th>足すこと</th></tr></thead>
         <tbody>
-            <tr><th>手の側</th><td>今の判定を、0.2 秒ごとにくり返し送り続ける</td></tr>
-            <tr><th>ロボット側</th><td>1 秒間なにも届かなかったら、自分で止まる</td></tr>
+            <tr><th>手</th><td>今の判定を、0.2 秒ごとにくり返し送り続ける</td></tr>
+            <tr><th>ロボット</th><td>1 秒間なにも届かなかったら、自分で止まる</td></tr>
         </tbody>
     </table></div>
 
     <ol class="todo">
-        <li>「手」の側の MakeCode で、<span class="blk">ML の ○○ が開始したとき</span> の中の <span class="blk">無線で文字列を送信</span> を全部外す</li>
-        <li>「基本」の <span class="blk">ずっと</span> の中に、「論理」の <span class="blk">もし〜なら〜でなければ</span> を入れ、＋ を押して条件を 3 つに増やす</li>
-        <li>条件に「機械学習」の棚の <span class="blk">ML が ○○ を検出したとき</span> を入れる。「進む」なら <code>F</code>、「回る」なら <code>L</code>、でなければ <code>S</code> を送るようにする</li>
-        <li>最後に「基本」の <span class="blk">一時停止（ミリ秒）</span> を入れて 200 にする。下の「手の側」の図と見比べてから、書き込み直す</li>
-        <li>ロボット側の MakeCode を開き、「JavaScript」に切り替えて、下の黒い枠のコードに貼り替える。無線グループの番号を直して書き込む</li>
-        <li>10-1 と同じように電池を抜いて、ロボットが止まることを確かめる</li>
+        <li>MakeCode を開く（閉じてしまった場合は、CreateAI の「MakeCodeで編集」から）。下の黒い枠で「消す」と書いてある行を消し、「足す」と書いてある行を打ち込む<small>行が多いので、黒い枠をクリックして完成形をコピーし、MakeCode の内容を全部消してから貼り付けてもかまいません。貼り付けたら、どの行が増えたかを黒い枠と見比べてください。</small></li>
+        <li>STEP 3 と同じように、2 台の micro:bit に書き込み直す</li>
+        <li>5-1 と同じように電池を抜いて、ロボットが止まることを確かめる</li>
     </ol>
-
-    <figure>
-        <div class="frame"><div class="frame-tab"><span>MakeCode　手の側</span></div><div class="frame-body"><img class="natural" src="https://drive.google.com/thumbnail?id=1XpeFhp-k3qSXLqMZOeSDtakmh9d4cWPG&sz=w1600" data-local="img/physical-ai/blk-ml-loop.png" alt="手の側のできあがりのブロック。ずっと の中で、ML が 進む を検出したときなら F、回る を検出したときなら L、でなければ S を送り、200 ミリ秒 一時停止する" loading="lazy"></div></div>
-        <figcaption>手の側のできあがり。0.2 秒ごとに、今の判定を送り続けます。</figcaption>
-    </figure>
-    <figure>
-        <div class="frame"><div class="frame-tab"><span>MakeCode　ロボット側</span></div><div class="frame-body"><img src="https://drive.google.com/thumbnail?id=1BZEo2kcirkIcGavp3NcZRVM4ZreJZhHl&sz=w1600" data-local="img/physical-ai/blk-robot2.png" alt="ロボット側のブロック。無線で受信したときに、変数 lastTime を稼働時間にする。ずっと の中で、稼働時間 − lastTime が 1000 より大きければ drive 0 0 を呼び出す" loading="lazy"></div></div>
-        <figcaption>ロボット側。文字が届くたびに時刻を覚えておき、最後に届いてから 1 秒たっていたら止まります。</figcaption>
-    </figure>
-    <div class="code" role="button" tabindex="0" data-copy="code-robot2">
-        <span class="code-head"><span>ロボット側｜1 秒届かなければ止まる</span><span>クリックでコピー</span></span>
-        <pre id="code-robot2">radio.setGroup(1)
-let speed = 500
-let lastTime = 0
-
-function drive(left: number, right: number) {
-    pins.digitalWritePin(DigitalPin.P13, 0)
-    pins.analogWritePin(AnalogPin.P15, left)
-    pins.digitalWritePin(DigitalPin.P14, 0)
-    pins.analogWritePin(AnalogPin.P16, right)
-}
-
-radio.onReceivedString(function (receivedString) {
-    lastTime = input.runningTime()
-    if (receivedString == "F") {
-        drive(speed, speed)
-    } else if (receivedString == "L") {
-        drive(0, speed)
-    } else if (receivedString == "R") {
-        drive(speed, 0)
-    } else {
-        drive(0, 0)
-    }
-})
-
-basic.forever(function () {
-    if (input.runningTime() - lastTime &gt; 1000) {
-        drive(0, 0)
-    }
-    basic.pause(100)
-})
-
-drive(0, 0)
-basic.showIcon(IconNames.Yes)
-</pre>
+    <div class="build" data-build="safe" role="button" tabindex="0" aria-label="クリックすると、この段階の完成したプログラムをコピーします">
+        <div class="build-head"><span>STEP 5 ｜ 送り続ける・届かなければ止まる</span><span><b class="k-add">足す</b> ＝ 自分で打つ行　<b class="k-del">消す</b> ＝ 消す行</span><span class="k-copy">クリックで完成形をコピー</span></div>
+        <div class="build-scroll"><div class="build-rows"></div></div>
     </div>
+    <div class="table-wrap"><table>
+        <thead><tr><th>プログラムの中の言葉</th><th>意味</th></tr></thead>
+        <tbody>
+            <tr><th><code>last_time</code></th><td>最後に文字が届いた時刻。届くたびに書き換える</td></tr>
+            <tr><th><code>input.running_time()</code></th><td>電源が入ってからの時間（ミリ秒）</td></tr>
+            <tr><th><code>&gt; 1000</code></th><td>最後に届いてから 1000 ミリ秒（1 秒）より長くたったら、モーターを止める</td></tr>
+        </tbody>
+    </table></div>
 
-    <h2><span class="sub-n">10-3</span>考える</h2>
+    <h2><span class="sub-n">5-3</span>考える</h2>
     <div class="memo">
         <label for="m-s8b">このロボットが、人のそばで荷物を運ぶ大きなロボットだったら、ほかにどんな「止まるしくみ」が必要ですか。</label>
-        <textarea id="m-s8b" data-memo="STEP 10 ほかに必要な「止まるしくみ」"></textarea>
+        <textarea id="m-s8b" data-memo="STEP 5 ほかに必要な「止まるしくみ」"></textarea>
     </div>
     <details>
         <summary>もっと工夫する</summary>
         <div class="details-body">
             <ul class="plain">
-                <li>「手」の micro:bit の A ボタンを押している間は、判定に関係なく <code>S</code> を送る（非常停止ボタン）</li>
-                <li><span class="blk">確実性(%) ML ○○</span> を使い、確実性が 90 より大きいときだけ進むようにする</li>
+                <li>「手」の micro:bit の B ボタンを押している間は、判定に関係なく <code>S</code> を送る（非常停止ボタン）</li>
+                <li>モデルがどのくらい自信を持っているかを表す「確実性（%）」を使い、90 より大きいときだけ進むようにする</li>
                 <li>ロボットが動いている間は、ロボット側の LED に矢印を出して、周りの人に動いていることを知らせる</li>
             </ul>
+            <p>上の 2 つは、<code>send_action</code> を次のように書き換えると作れます。</p>
+            <div class="code" role="button" tabindex="0" data-copy="code-more">
+                <span class="code-head"><span>非常停止と確実性を足した send_action</span><span>クリックでコピー</span></span>
+                <pre id="code-more">def send_action():
+    if input.button_is_pressed(Button.B):          # B ボタンを押している間は止める
+        radio.send_string("S")
+    elif ml.is_detected(ml.event.go) and ml.get_certainty(ml.event.go) &gt; 90:
+        radio.send_string("F")
+    elif ml.is_detected(ml.event.turn):
+        radio.send_string("L")
+    else:
+        radio.send_string("S")
+    basic.pause(200)
+basic.forever(send_action)
+</pre>
+            </div>
         </div>
     </details>
 </section>
 
-<!-- ================= STEP 11 ================= -->
+<!-- ================= STEP 6 ================= -->
 <section class="step" data-title="誰の何を助ける？">
-    <div class="title"><span class="led" data-n="11" aria-hidden="true"></span><div><span class="label">STEP 11</span><h1>誰の何を助ける？</h1></div></div>
+    <div class="title"><span class="led" data-n="6" aria-hidden="true"></span><div><span class="label">STEP 6</span><h1>誰の何を助ける？</h1></div></div>
     <div class="goal"><span>ゴール</span><span>「感じて、判断して、動く」しくみで、誰かの困りごとを助けるアイデアを考える</span></div>
     <p>今日作ったのは、体の動きを感じて、AI が判断し、ロボットが動くしくみです。感じるもの（センサー）と動くもの（モーターや音、光）を取り替えると、ほかの場面にも使えます。</p>
 
@@ -921,29 +787,225 @@ basic.showIcon(IconNames.Yes)
     </ul>
     <p class="note">作品の画像の出典：Micro:bit Educational Foundation（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>）。画像を押すと、公式の作り方のページが開きます。</p>
 
+    <h2>公式の作品のプログラムを Python で読む</h2>
+    <p>上の 4 つの作品のプログラムを、Python にしたものです。<code>ml.event.</code> の後ろは、それぞれの作品のモデルに入っているアクションの名前です。自分のモデルで使うときは、自分が付けた名前に書き換えます。</p>
+    <details>
+        <summary>AI ライトスイッチ</summary>
+        <div class="details-body">
+            <p>公式のプログラムは、無線で「メッセージの名前」を送る命令を使っていて、MakeCode で Python に変換できません。ここには、同じ動きを <code>radio.send_string</code>（文字を送る命令）で書き直したものを載せています。同じプログラムを 2 台に入れると、片方が送り、もう片方が受け取って LED を点けます。</p>
+            <div class="code" role="button" tabindex="0" data-copy="off-light">
+                <span class="code-head"><span>AI ライトスイッチ</span><span>クリックでコピー</span></span>
+                <pre id="off-light">def on_ml_still():
+    basic.clear_screen()
+ml.on_start(ml.event.still, on_ml_still)
+
+def on_ml_clapping():
+    radio.send_string("on")                # 拍手で「点ける」を送る
+    basic.show_icon(IconNames.YES)
+    basic.pause(2000)
+    basic.clear_screen()
+ml.on_start(ml.event.clapping, on_ml_clapping)
+
+def on_ml_waving():
+    radio.send_string("off")               # 手を振ると「消す」を送る
+    basic.show_icon(IconNames.NO)
+    basic.pause(2000)
+    basic.clear_screen()
+ml.on_start(ml.event.waving, on_ml_waving)
+
+def on_ml_unknown():
+    basic.clear_screen()
+ml.on_start(ml.event.unknown, on_ml_unknown)
+
+def on_received_string(receivedString):
+    if receivedString == "on":             # 受け取った側は LED を全部点ける
+        basic.show_leds("""
+            # # # # #
+            # # # # #
+            # # # # #
+            # # # # #
+            # # # # #
+            """)
+    else:
+        basic.clear_screen()
+radio.on_received_string(on_received_string)
+
+radio.set_group(52)
+</pre>
+            </div>
+        </div>
+    </details>
+    <details>
+        <summary>AI 活動タイマー</summary>
+        <div class="details-body">
+            <p>公式のプログラムを、MakeCode で Python に変換したものです。動きが終わるたびに、その動きを続けていた時間（ミリ秒）を足していきます。A・B・A+B のボタンで、歩いた・ジャンプした・じっとしていた秒数を表示します。</p>
+            <div class="code" role="button" tabindex="0" data-copy="off-timer">
+                <span class="code-head"><span>AI 活動タイマー</span><span>クリックでコピー</span></span>
+                <pre id="off-timer">def on_stop_detailed(duration):
+    global jumpingtime
+    basic.clear_screen()
+    jumpingtime += duration
+ml.on_stop_detailed(ml.event.jumping, on_stop_detailed)
+
+def on_stop_detailed2(duration2):
+    global stilltime
+    basic.clear_screen()
+    stilltime += duration2
+ml.on_stop_detailed(ml.event.being_still, on_stop_detailed2)
+
+def on_stop_detailed3(duration3):
+    global walkingtime
+    basic.clear_screen()
+    walkingtime += duration3
+ml.on_stop_detailed(ml.event.walking, on_stop_detailed3)
+
+def on_button_pressed_a():
+    basic.show_number(walkingtime / 1000)
+input.on_button_pressed(Button.A, on_button_pressed_a)
+
+def on_on_start():
+    basic.show_icon(IconNames.ROLLERSKATE)
+ml.on_start(ml.event.walking, on_on_start)
+
+def on_on_start2():
+    basic.show_icon(IconNames.STICK_FIGURE)
+ml.on_start(ml.event.jumping, on_on_start2)
+
+def on_button_pressed_ab():
+    basic.show_number(stilltime / 1000)
+input.on_button_pressed(Button.AB, on_button_pressed_ab)
+
+def on_button_pressed_b():
+    basic.show_number(jumpingtime / 1000)
+input.on_button_pressed(Button.B, on_button_pressed_b)
+
+def on_on_start3():
+    basic.show_icon(IconNames.ASLEEP)
+ml.on_start(ml.event.being_still, on_on_start3)
+
+stilltime = 0
+jumpingtime = 0
+walkingtime = 0
+walkingtime = 0
+jumpingtime = 0
+stilltime = 0
+</pre>
+            </div>
+        </div>
+    </details>
+    <details>
+        <summary>簡単な AI 運動タイマー</summary>
+        <div class="details-body">
+            <p>公式のプログラムを、MakeCode で Python に変換したものです。運動していた時間と、していなかった時間を別々に足していき、A ボタンと B ボタンでそれぞれの秒数を表示します。</p>
+            <div class="code" role="button" tabindex="0" data-copy="off-exercise">
+                <span class="code-head"><span>簡単な AI 運動タイマー</span><span>クリックでコピー</span></span>
+                <pre id="off-exercise">def on_on_start():
+    basic.show_icon(IconNames.ASLEEP)
+ml.on_start(ml.event.not_exercising, on_on_start)
+
+def on_button_pressed_a():
+    basic.show_number(exercisingtime / 1000)
+input.on_button_pressed(Button.A, on_button_pressed_a)
+
+def on_on_start2():
+    basic.show_icon(IconNames.STICK_FIGURE)
+ml.on_start(ml.event.exercising, on_on_start2)
+
+def on_stop_detailed(duration):
+    global exercisingtime
+    basic.clear_screen()
+    exercisingtime += duration
+ml.on_stop_detailed(ml.event.exercising, on_stop_detailed)
+
+def on_button_pressed_b():
+    basic.show_number(notexercisingtime / 1000)
+input.on_button_pressed(Button.B, on_button_pressed_b)
+
+def on_stop_detailed2(duration2):
+    global notexercisingtime
+    basic.clear_screen()
+    notexercisingtime += duration2
+ml.on_stop_detailed(ml.event.not_exercising, on_stop_detailed2)
+
+notexercisingtime = 0
+exercisingtime = 0
+exercisingtime = 0
+notexercisingtime = 0
+</pre>
+            </div>
+        </div>
+    </details>
+    <details>
+        <summary>AI スポーツデータ記録装置</summary>
+        <div class="details-body">
+            <p>公式のプログラムを、MakeCode で Python に変換したものです。A ボタンで記録を始め、B ボタンで止めます。記録している間は、1 秒ごとに今の動きを番号（じっとしている 0・歩く 1・走る 2・不明 −1）で micro:bit の中に書き残します。A+B で記録を消します。</p>
+            <div class="code" role="button" tabindex="0" data-copy="off-logger">
+                <span class="code-head"><span>AI スポーツデータ記録装置</span><span>クリックでコピー</span></span>
+                <pre id="off-logger">def on_button_pressed_a():
+    global logging
+    logging = True
+    basic.show_icon(IconNames.YES)
+input.on_button_pressed(Button.A, on_button_pressed_a)
+
+def on_button_pressed_ab():
+    global logging
+    logging = False
+    basic.show_icon(IconNames.SKULL)
+    datalogger.delete_log()
+input.on_button_pressed(Button.AB, on_button_pressed_ab)
+
+def on_button_pressed_b():
+    global logging
+    logging = False
+    basic.show_icon(IconNames.NO)
+input.on_button_pressed(Button.B, on_button_pressed_b)
+
+logging = False
+logging = False
+basic.show_icon(IconNames.NO)
+datalogger.set_column_titles("activity")
+datalogger.include_timestamp(FlashLogTimeStampFormat.SECONDS)
+
+def on_every_interval():
+    if logging:
+        if ml.is_detected(ml.event.still):
+            datalogger.log(datalogger.create_cv("activity", 0))
+        elif ml.is_detected(ml.event.walking):
+            datalogger.log(datalogger.create_cv("activity", 1))
+        elif ml.is_detected(ml.event.running):
+            datalogger.log(datalogger.create_cv("activity", 2))
+        elif ml.is_detected(ml.event.unknown):
+            datalogger.log(datalogger.create_cv("activity", -1))
+loops.every_interval(1000, on_every_interval)
+</pre>
+            </div>
+        </div>
+    </details>
+    <p class="note">プログラムの出典：Micro:bit Educational Foundation が <a href="https://microbit.org/ja/projects/make-it-code-it/" target="_blank" rel="noopener noreferrer">microbit.org</a> で公開している各作品の MakeCode プロジェクト（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>）。Python への変換と、AI ライトスイッチの書き直し、説明の追加を行っています。この 4 つのコードも同じ CC BY-SA 4.0 で使えます。</p>
+
     <h2>アイデアを書く</h2>
-    <div class="memo"><label for="m-s9a">誰の、どんな困りごと？</label><textarea id="m-s9a" data-memo="STEP 11 誰の、どんな困りごと"></textarea></div>
-    <div class="memo"><label for="m-s9b">何を感じて（センサー）、何を見分ける？</label><textarea id="m-s9b" data-memo="STEP 11 何を感じて、何を見分ける"></textarea></div>
-    <div class="memo"><label for="m-s9c">見分けたら、何を動かす？</label><textarea id="m-s9c" data-memo="STEP 11 見分けたら、何を動かす"></textarea></div>
-    <div class="memo"><label for="m-s9d">AI がまちがえたとき、何が起きる？ どうやって止める？</label><textarea id="m-s9d" data-memo="STEP 11 まちがえたときに起きることと、止め方"></textarea></div>
+    <div class="memo"><label for="m-s9a">誰の、どんな困りごと？</label><textarea id="m-s9a" data-memo="STEP 6 誰の、どんな困りごと"></textarea></div>
+    <div class="memo"><label for="m-s9b">何を感じて（センサー）、何を見分ける？</label><textarea id="m-s9b" data-memo="STEP 6 何を感じて、何を見分ける"></textarea></div>
+    <div class="memo"><label for="m-s9c">見分けたら、何を動かす？</label><textarea id="m-s9c" data-memo="STEP 6 見分けたら、何を動かす"></textarea></div>
+    <div class="memo"><label for="m-s9d">AI がまちがえたとき、何が起きる？ どうやって止める？</label><textarea id="m-s9d" data-memo="STEP 6 まちがえたときに起きることと、止め方"></textarea></div>
 </section>
 
-<!-- ================= STEP 12 ================= -->
+<!-- ================= STEP 7 ================= -->
 <section class="step" data-title="ふりかえり・片付け">
-    <div class="title"><span class="led" data-n="12" aria-hidden="true"></span><div><span class="label">STEP 12</span><h1>ふりかえり・片付け</h1></div></div>
+    <div class="title"><span class="led" data-n="7" aria-hidden="true"></span><div><span class="label">STEP 7</span><h1>ふりかえり・片付け</h1></div></div>
     <div class="goal"><span>ゴール</span><span>今日のメモをまとめて提出し、機材を元に戻す</span></div>
 
-    <div class="memo"><label for="m-s10a">ルールで操縦する方法（STEP 5）と、AI に覚えさせる方法（STEP 7〜8）を比べて、それぞれの良いところと困るところは何でしたか。</label><textarea id="m-s10a" data-memo="STEP 12 ルールと AI の比較"></textarea></div>
-    <div class="memo"><label for="m-s10b">今日いちばん予想と違ったことは何でしたか。</label><textarea id="m-s10b" data-memo="STEP 12 いちばん予想と違ったこと"></textarea></div>
+    <div class="memo"><label for="m-s10a">今日のロボットで、「感じる」「判断する」「動く」を受け持っていたのは、それぞれ何でしたか。AI がまちがえたとき、どこを直しましたか（見本・プログラムの数字・止まるしくみ）。</label><textarea id="m-s10a" data-memo="STEP 7 感じる・判断する・動くと、直したところ"></textarea></div>
+    <div class="memo"><label for="m-s10b">今日いちばん予想と違ったことは何でしたか。</label><textarea id="m-s10b" data-memo="STEP 7 いちばん予想と違ったこと"></textarea></div>
 
     <h2>手順</h2>
     <ol class="todo">
-        <li>下のボタンを押して、今日のメモを全部コピーする</li>
-        <li>先生に言われた提出先に貼り付けて提出する</li>
+        <li>下の「メモをファイルでダウンロード」を押して、今日書いたメモをテキストファイルにする<small>ファイルは「ダウンロード」フォルダーに入ります。メモ帳などで開けます。</small></li>
+        <li>先生に言われた方法で提出する<small>文章を貼り付けて提出する場合は、「メモを全部コピー」を使います。</small></li>
         <li>電池ボックスのスイッチを切り、micro:bit・ロボットベース・ケーブルを元の箱に戻す</li>
     </ol>
-    <p><button class="button primary" type="button" id="copy-memo">今日のメモを全部コピー</button></p>
-    <p class="note">メモはこのパソコンのブラウザに保存されています。共用のパソコンを使った場合は、提出のあと下のボタンで消してください。</p>
+    <p><button class="button primary" type="button" id="download-memo">メモをファイルでダウンロード</button> <button class="button" type="button" id="copy-memo">メモを全部コピー</button></p>
+    <p class="note">ページの欄に書いたメモは、このパソコンのブラウザに保存されています。共用のパソコンを使った場合は、提出のあと下のボタンで消してください。</p>
     <p><button class="button" type="button" id="clear-memo">メモとチェックを全部消す</button></p>
 </section>
 
@@ -957,8 +1019,10 @@ basic.showIcon(IconNames.Yes)
 </div>
 
 <footer>
-    <p>写真と図のうち「出典：Micro:bit Educational Foundation」と書いたものは、<a href="https://microbit.org/ja/" target="_blank" rel="noopener noreferrer">microbit.org</a> で CC BY-SA 4.0 のもとに公開されているものを、変更せずに掲載しています。</p>
-    <p>micro:bit CreateAI と Microsoft MakeCode for micro:bit の画面、ブロックの図は、それぞれのツールで作成したものを授業の説明のために掲載しています。</p>
+    <p>写真と図のうち「出典：Micro:bit Educational Foundation」と書いたものは、<a href="https://microbit.org/ja/" target="_blank" rel="noopener noreferrer">microbit.org</a> で CC BY-SA 4.0 のもとに公開されているものを、変更せずに掲載しています。STEP 6 の公式の作品のプログラムは、同じライセンスのもとで Python に直して掲載しています。</p>
+    <p>ロボットのモーターを動かす命令は、株式会社スイッチエデュケーションが MakeCode で公開している「プログラミングカーリング」のプロジェクトを、拡張機能として読み込んで使っています。</p>
+    <p>スタート用のファイルに最初から入っている記録は、micro:bit 公式の作品「AI ライトスイッチ」の見本データ（Micro:bit Educational Foundation・CC BY-SA 4.0）の一部で、アクションの名前を変えてあります。</p>
+    <p>micro:bit CreateAI と Microsoft MakeCode for micro:bit の画面は、それぞれのツールで作成したものを授業の説明のために掲載しています。</p>
     <p>ステップごとに進める構成は、山本 周 さんの「<a href="https://yamashu00.github.io/microbit-ai-lab/" target="_blank" rel="noopener noreferrer">micro:bit AI ラボ</a>」を参考にしました。</p>
 </footer>
 </main>
@@ -968,7 +1032,7 @@ basic.showIcon(IconNames.Yes)
 <script>
 (function () {
     'use strict';
-    var KEY = 'microbit-physical-ai-v2';
+    var KEY = 'microbit-physical-ai-v3';
     function $(id) { return document.getElementById(id); }
     var state = { done: {}, checks: {}, memo: {} };
     try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) state = saved; } catch (e) {}
@@ -980,15 +1044,33 @@ basic.showIcon(IconNames.Yes)
         var el = $('toast'); el.textContent = text; el.classList.add('show');
         clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
     }
+    // まずブラウザのコピー機能を使い、断られたとき（埋め込み表示・権限なし・file:// など）は古い方法でやり直す
+    function copyOld(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+    }
     function copyText(text) {
-        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
         return new Promise(function (resolve, reject) {
-            var ta = document.createElement('textarea');
-            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px';
-            document.body.appendChild(ta); ta.select();
-            var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-            document.body.removeChild(ta); ok ? resolve() : reject();
+            function fallback() { copyOld(text) ? resolve() : reject(); }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try { navigator.clipboard.writeText(text).then(resolve, fallback); } catch (e) { fallback(); }
+            } else {
+                fallback();
+            }
         });
+    }
+    // コードの枠の中の文字を選択している最中だけ、クリックでのコピーを見送る
+    function selectingIn(block) {
+        var sel = window.getSelection();
+        if (!sel || sel.isCollapsed || String(sel) === '') return false;
+        return block.contains(sel.anchorNode) && block.contains(sel.focusNode);
     }
 
     /* ---------- ステップの切り替えと目次 ---------- */
@@ -1091,10 +1173,23 @@ basic.showIcon(IconNames.Yes)
         if (state.memo[k] !== undefined) f.value = state.memo[k];
         f.addEventListener('input', function () { state.memo[k] = f.value; save(); });
     });
-    $('copy-memo').addEventListener('click', function () {
+    function memoText() {
         var lines = ['micro:bit フィジカル AI 入門　メモ', ''];
         memoFields.forEach(function (f) { lines.push('■ ' + f.dataset.memo); lines.push(f.value.trim() || '（未記入）'); lines.push(''); });
-        copyText(lines.join('\n')).then(function () { toast('メモをコピーしました'); }, function () { toast('コピーできませんでした'); });
+        return lines.join('\n');
+    }
+    $('copy-memo').addEventListener('click', function () {
+        copyText(memoText()).then(function () { toast('メモをコピーしました'); }, function () { toast('コピーできませんでした'); });
+    });
+    $('download-memo').addEventListener('click', function () {
+        var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
+        var name = 'physical-ai-memo-' + d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()) + '.txt';
+        // 先頭に BOM を付けて、Windows のメモ帳でも文字化けしないようにする
+        var url = URL.createObjectURL(new Blob(['\ufeff' + memoText().replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }));
+        var a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        toast('メモを ' + name + ' に保存しました');
     });
     $('clear-memo').addEventListener('click', function () {
         if (!window.confirm('このパソコンに保存されているメモとチェックを全部消します。提出は済んでいますか？')) return;
@@ -1102,11 +1197,176 @@ basic.showIcon(IconNames.Yes)
         location.hash = '#s0'; location.reload();
     });
 
+    /* ---------- プログラムの組み立て ----------
+       ページの中の Python のコードは、ここが正本。数値の欄から、
+       「足す行・消す行」の表示と、枠をクリックしたときにコピーする完成形を同じデータで作る。
+       MakeCode の Python エディターでエラーが出ないことを確かめてある。 */
+    var VALS = {
+        group: { name: 'GROUP', note: '無線グループの番号',       min: 1, max: 255, first: '' },
+        speed: { name: 'SPEED', note: 'モーターの速さ（0〜100）', min: 0, max: 100, first: '80' }
+    };
+    state.vals = state.vals || {};
+    Object.keys(VALS).forEach(function (k) { if (typeof state.vals[k] !== 'string') state.vals[k] = VALS[k].first; });
+    if (state.vals.group === '' && state.memo['無線グループの番号']) state.vals.group = String(state.memo['無線グループの番号']);
+    function num(key) {
+        var n = Math.round(Number(state.vals[key]));
+        if (state.vals[key] === '' || isNaN(n)) n = 0;
+        return Math.min(VALS[key].max, Math.max(VALS[key].min, n));
+    }
+    var C = function (key) { return { val: key }; };
+    function pad(text, width) { while (text.length < width) text += ' '; return text; }
+
+    /* プログラムは 1 つで、「手」と「ロボット」の 2 台に同じものを書き込む。
+       CreateAI から開いた MakeCode の Python。モーターは、拡張機能として読み込んだ
+       「プログラミングカーリング」の curling の命令で回す。
+       その拡張機能の中に on_forever という名前の関数があるので、ここでは使わない。 */
+    var ML = [
+        ['go',      'F', '「go」と見分けたら、前へ'],
+        ['turn',    'L', '「turn」と見分けたら、左へ回る'],
+        ['stop',    'S', '「stop」と見分けたら、止まる'],
+        ['unknown', 'S', 'どれか分からないときも、止まる']
+    ];
+    var RECV_BODY = [
+        '    if receivedString == "F":                      # 前へ',
+        '        curling.set_motor_speed(SPEED, SPEED)',
+        '    elif receivedString == "L":                    # 左へ（右のタイヤだけ回す）',
+        '        curling.set_motor_speed(0, SPEED)',
+        '    elif receivedString == "R":                    # 右へ（左のタイヤだけ回す）',
+        '        curling.set_motor_speed(SPEED, 0)',
+        '    elif receivedString == "S":                    # 止まる（「stop」の動きをしたとき）',
+        '        curling.set_motor_speed(0, 0)',
+        '    else:                                          # 知らない文字が届いたときも止まる',
+        '        curling.set_motor_speed(0, 0)',
+        'radio.on_received_string(on_received_string)'
+    ];
+    var A_TEST = [
+        'def on_button_pressed_a():                         # A ボタン：1 秒だけ前へ（ロボットの試運転）',
+        '    curling.set_motor_speed(SPEED, SPEED)',
+        '    basic.pause(1000)',
+        '    curling.set_motor_speed(0, 0)',
+        'input.on_button_pressed(Button.A, on_button_pressed_a)'
+    ];
+
+    // 各段階の行。'+' は足す行、'-' は消す行、' ' は前のままの行
+    function rows(stage) {
+        var r = [], safe = stage === 'safe';
+        function put(kind) {
+            for (var i = 1; i < arguments.length; i++) {
+                var a = arguments[i];
+                if (Object.prototype.toString.call(a) === '[object Array]') a.forEach(function (x) { r.push([kind, x]); });
+                else r.push([kind, a]);
+            }
+        }
+        if (stage !== 'base' && stage !== 'safe') return r;
+        put(' ', C('group'), C('speed'), 'radio.set_group(GROUP)');
+        if (safe) put('+', 'last_time = 0                                      # 最後に文字が届いた時刻');
+        put(' ', 'curling.set_auto_collision_detect(curling.collision_enable.OFF)', '',
+            '# ---- 手の micro:bit がすること：AI が見分けた結果を無線で送る ----');
+        ML.forEach(function (m) {
+            put(' ', 'def on_ml_' + m[0] + '():');
+            put(safe ? '-' : ' ', pad('    radio.send_string("' + m[1] + '")', 51) + '# ' + m[2]);
+            put(' ', '    basic.show_string("' + m[1] + '")', 'ml.on_start(ml.event.' + m[0] + ', on_ml_' + m[0] + ')', '');
+        });
+        if (safe) put('+',
+            'def send_action():                                 # 今の判定を送り続ける',
+            '    if ml.is_detected(ml.event.go):                # 今の判定が「go」なら',
+            '        radio.send_string("F")',
+            '    elif ml.is_detected(ml.event.turn):            # 今の判定が「turn」なら',
+            '        radio.send_string("L")',
+            '    else:                                          # それ以外は止まる',
+            '        radio.send_string("S")',
+            '    basic.pause(200)                               # 0.2 秒ごとにくり返す',
+            'basic.forever(send_action)',
+            '');
+        put(' ', '# ---- ロボットの micro:bit がすること：届いた文字に合わせてタイヤを回す ----',
+            'def on_received_string(receivedString):');
+        if (safe) put('+', '    global last_time', '    last_time = input.running_time()               # 届いた時刻を覚える');
+        put(' ', RECV_BODY, '');
+        if (safe) put('+',
+            'def check_time():',
+            '    if input.running_time() - last_time > 1000:    # 1 秒なにも届いていなければ',
+            '        curling.set_motor_speed(0, 0)              # 自分で止まる',
+            '    basic.pause(100)',
+            'basic.forever(check_time)',
+            '');
+        put(' ', A_TEST);
+        return r;
+    }
+    function parts(line) {
+        if (line && line.val) {
+            var d = VALS[line.val], v = String(num(line.val));
+            return { head: d.name + ' = ', v: v, gap: pad('', Math.max(2, 16 - (d.name + ' = ' + v).length)), cm: '# ' + d.note };
+        }
+        var i = line.indexOf('#');
+        return i < 0 ? { head: line, v: '', gap: '', cm: '' } : { head: line.slice(0, i), v: '', gap: '', cm: line.slice(i) };
+    }
+    function plain(line) { var p = parts(line); return p.head + p.v + p.gap + p.cm; }
+    function span(cls, text) { var s = document.createElement('span'); s.className = cls; s.textContent = text; return s; }
+    function fill(node, line) {
+        var p = parts(line);
+        node.appendChild(document.createTextNode(p.head));
+        if (p.v) node.appendChild(span('v', p.v));
+        if (p.gap) node.appendChild(document.createTextNode(p.gap));
+        if (p.cm) node.appendChild(span('cm', p.cm));
+    }
+    function program(stage) {
+        return rows(stage).filter(function (r) { return r[0] !== '-'; }).map(function (r) { return plain(r[1]); }).join('\n') + '\n';
+    }
+    var TAG = { '+': ['add', '足す'], '-': ['del', '消す'], ' ': ['same', ''] };
+    function renderCode() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-build]'), function (box) {
+            var body = box.querySelector('.build-rows');
+            body.textContent = '';
+            rows(box.getAttribute('data-build')).forEach(function (r) {
+                var row = document.createElement('div'); row.className = 'row ' + TAG[r[0]][0];
+                row.appendChild(span('tag', TAG[r[0]][1]));
+                var ln = span('ln', ''); fill(ln, r[1]); row.appendChild(ln);
+                body.appendChild(row);
+            });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('pre[data-answer]'), function (pre) {
+            pre.textContent = '';
+            rows(pre.getAttribute('data-answer')).forEach(function (r) {
+                if (r[0] === '-') return;
+                fill(pre, r[1]); pre.appendChild(document.createTextNode('\n'));
+            });
+        });
+    }
+    /* 数値の欄：同じ数値の欄どうしをそろえて保存する。無線グループの番号は STEP 0 のメモの欄とも同じ値にする */
+    var valInputs = document.querySelectorAll('input[data-val]');
+    Array.prototype.forEach.call(valInputs, function (input) {
+        var key = input.getAttribute('data-val');
+        input.value = state.vals[key];
+        input.addEventListener('input', function () {
+            state.vals[key] = input.value.trim();
+            Array.prototype.forEach.call(valInputs, function (other) {
+                if (other === input || other.getAttribute('data-val') !== key) return;
+                other.value = input.value;
+                if (other.dataset.memo) state.memo[other.dataset.memo] = other.value;
+            });
+            save();
+            renderCode();
+        });
+    });
+    renderCode();
+    window.aiBuilder = { program: program, rows: rows, plain: plain };
+
+    /* ---------- 組み立てる枠をクリックすると、その段階の完成したプログラムをコピーする（消す行は入らない） ---------- */
+    Array.prototype.forEach.call(document.querySelectorAll('.build[data-build]'), function (box) {
+        box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.click(); } });
+        box.addEventListener('click', function () {
+            if (selectingIn(box)) return;
+            copyText(program(box.getAttribute('data-build'))).then(function () {
+                toast('完成したプログラムをコピーしました');
+            }, function () { toast('コピーできませんでした。文字を選択してコピーしてください'); });
+        });
+    });
+
     /* ---------- コードをクリックでコピー ---------- */
     Array.prototype.forEach.call(document.querySelectorAll('.code[data-copy]'), function (block) {
         block.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); block.click(); } });
         block.addEventListener('click', function () {
-            if (String(window.getSelection()) !== '') return;
+            if (selectingIn(block)) return;
             copyText($(block.getAttribute('data-copy')).textContent).then(function () {
                 toast('コードをコピーしました');
             }, function () { toast('コピーできませんでした。文字を選択してコピーしてください'); });
