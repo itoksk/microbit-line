@@ -43,7 +43,7 @@ micro:bit 公式の作品ページ（例: [AI 活動タイマー](https://microb
 
 ## フィジカル AI 入門を使う先生へ
 
-- 必要なもの（ペアごと）: micro:bit V2 が 2 台、ロボットベース、電池ボックス、手首に付けるバンド、Chrome か Edge が使えるパソコン。パソコンに Bluetooth がない場合は、中継用の micro:bit V2 がもう 1 台要ります（[公式ユーザーガイド](https://microbit.org/get-started/user-guide/microbit-createai/)）。
+- 必要なもの（ペアごと）: micro:bit V2 が 2 台、ロボットベース、電池ボックス、Chrome か Edge が使えるパソコン。パソコンに Bluetooth がない場合は、中継用の micro:bit V2 がもう 1 台要ります（[公式ユーザーガイド](https://microbit.org/get-started/user-guide/microbit-createai/)）。
 - ペアごとに違う無線グループの番号（1〜255）を割り当ててください。
 - メモの提出先はページに入れていません。STEP 7 の「メモをファイルでダウンロード」で、書いたメモがテキストファイル（`physical-ai-memo-日付.txt`）になります。そのファイルを提出させるか、「メモを全部コピー」で写した文章を Classroom やフォームに貼り付けて提出させてください。
 - 2026-12-04 に、AI に絞った 8 ステップ（STEP 0〜7）に作り直しました。傾きを if 文で見分ける前半（旧 STEP 4〜6）と、LED・センサーの導入（旧 STEP 1・2）は外しています。流れは「フィジカル AI とは → 動きを覚えさせる → ロボットにつなぐ → 走らせて数える・数字を変えて試す → 止まるしくみ → アイデア → ふりかえり」です。

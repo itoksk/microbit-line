@@ -336,10 +336,10 @@ footer p { max-width: none; margin-bottom: 6px; }
     <div class="goal"><span>ゴール</span><span>必要なものをそろえ、ペアで使う無線グループの番号を決める</span></div>
     <p>2 人 1 組で、micro:bit を 2 台使います。自分たちの手の動きを AI に覚えさせ、その AI でロボットを動かします。</p>
     <div class="table-wrap"><table>
-        <thead><tr><th>micro:bit</th><th>付ける場所</th><th>役割</th></tr></thead>
+        <thead><tr><th>micro:bit</th><th>使い方</th><th>役割</th></tr></thead>
         <tbody>
-            <tr><th>手</th><td>手首</td><td>体の動きを読み取り、AI で見分けて、結果を無線で送る</td></tr>
-            <tr><th>ロボット</th><td>ロボットベース</td><td>届いた合図に合わせてタイヤを回す</td></tr>
+            <tr><th>手</th><td>手に持つ</td><td>手の動きを読み取り、AI で見分けて、結果を無線で送る</td></tr>
+            <tr><th>ロボット</th><td>ロボットベースに差し込む</td><td>届いた合図に合わせてタイヤを回す</td></tr>
         </tbody>
     </table></div>
     <p>手順の行は、終わったらクリックするとチェックが付きます。</p>
@@ -349,7 +349,6 @@ footer p { max-width: none; margin-bottom: 6px; }
         <li>micro:bit V2 を 2 台（うら面に「V2」と書いてあるもの）</li>
         <li>ロボットベース（タイヤとモーターが付いたロボットの土台）</li>
         <li>USB ケーブル、電池ボックス</li>
-        <li>micro:bit を手首に付けるバンド（なければ輪ゴムや面ファスナーのテープ）</li>
         <li>パソコン。ブラウザは Chrome か Edge を使います</li>
     </ul>
 
@@ -381,7 +380,7 @@ footer p { max-width: none; margin-bottom: 6px; }
     </blockquote>
 
     <figure>
-        <div class="frame"><div class="frame-body white flush"><svg viewBox="0 0 800 250" role="img" aria-label="フィジカル AI の 3 つの働き。感じる、判断する、動く。今日の授業では、感じるは手首の micro:bit の加速度センサー、判断するは動きを見分ける機械学習モデル、動くはロボットのモーターが受け持つ。">
+        <div class="frame"><div class="frame-body white flush"><svg viewBox="0 0 800 250" role="img" aria-label="フィジカル AI の 3 つの働き。感じる、判断する、動く。今日の授業では、感じるは手に持った micro:bit の加速度センサー、判断するは動きを見分ける機械学習モデル、動くはロボットのモーターが受け持つ。">
             <rect width="800" height="250" fill="#fff"/>
             <g font-family="'Zen Kaku Gothic New','Hiragino Sans',sans-serif" fill="#0B2540">
                 <g>
@@ -401,7 +400,7 @@ footer p { max-width: none; margin-bottom: 6px; }
                 </g>
                 <g font-size="15">
                     <text x="140" y="160" text-anchor="middle" font-weight="700">今日の授業では</text>
-                    <text x="140" y="186" text-anchor="middle">手首の micro:bit の</text>
+                    <text x="140" y="186" text-anchor="middle">手に持った micro:bit の</text>
                     <text x="140" y="208" text-anchor="middle">加速度センサー</text>
                     <text x="400" y="186" text-anchor="middle">動きを見分ける</text>
                     <text x="400" y="208" text-anchor="middle">機械学習モデル</text>
@@ -459,7 +458,7 @@ footer p { max-width: none; margin-bottom: 6px; }
     <ol class="todo">
         <li><a href="https://createai.microbit.org/?l=ja" target="_blank" rel="noopener noreferrer">micro:bit CreateAI</a> を開き、「インポート」を押して、STEP 0 で用意した <code>physical-ai-start.hex</code> を選ぶ<small>アクションの名前 <code>go</code>・<code>turn</code>・<code>stop</code> が並んだ画面が開きます。使い方の説明が出たら「閉じる」を押します。「インポート」が見つからないときは、画面の左上の「ホーム」を押すと出てきます。</small></li>
         <li>画面の下の「接続」を押し、案内のとおりに「手」の micro:bit をつなぐ<small>USB でつないで見本集め用のプログラムを入れたあと、電池ボックスにつなぎ替えて Bluetooth でつなぎます。</small></li>
-        <li>「手」の micro:bit を手首に付ける。付ける向きは、このあとずっと同じにする</li>
+        <li>「手」の micro:bit を、電池ボックスと一緒に片手で持つ。持つ向きは、このあとずっと同じにする<small>LED の面を上にして、A ボタンと B ボタンに指がかからないように持ちます。持つ向きが変わると、同じ動きでもグラフの形が変わり、モデルがまちがえやすくなります。手首に付けるバンドがあれば、下の写真のように付けてもかまいません。</small></li>
         <li>3 つのアクションに最初から 3 個ずつ入っている記録を、× を押して全部消す<small>ファイルを保存できるようにするための仮の記録です。自分たちの動きではないので、残しておくとモデルがまちがえやすくなります。</small></li>
         <li><code>go</code> の行の赤い「記録」を押して、前へ進むための動きをする。10 回以上記録する<small>記録は 1 回 1 秒です。1 人が動き、もう 1 人がパソコンを操作します。</small></li>
         <li><code>turn</code>、<code>stop</code> の行でも、同じように 10 回以上記録する</li>
@@ -467,7 +466,7 @@ footer p { max-width: none; margin-bottom: 6px; }
     </ol>
     <figure>
         <div class="frame"><div class="frame-body flush"><img src="https://drive.google.com/thumbnail?id=10-ZDkIGQjxfDNnYiiWqLVttO530pchl6&sz=w1600" data-local="img/physical-ai/off-wrist.png" alt="LED にバツ印が表示された micro:bit を、バンドで手首に付けている写真" loading="lazy"></div></div>
-        <figcaption>手首への付け方。LED の面を上にして、向きを毎回そろえます。<span class="credit">出典：Micro:bit Educational Foundation「<a href="https://microbit.org/ja/projects/make-it-code-it/ai-light-switch/" target="_blank" rel="noopener noreferrer">AI ライトスイッチ</a>」（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>）</span></figcaption>
+        <figcaption>バンドで手首に付けるときの付け方。手に持つときも同じように、LED の面を上にして、向きを毎回そろえます。<span class="credit">出典：Micro:bit Educational Foundation「<a href="https://microbit.org/ja/projects/make-it-code-it/ai-light-switch/" target="_blank" rel="noopener noreferrer">AI ライトスイッチ</a>」（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>）</span></figcaption>
     </figure>
     <figure>
         <div class="frame"><div class="frame-tab"><span>micro:bit CreateAI</span></div><div class="frame-body flush"><img src="https://drive.google.com/thumbnail?id=15kFYPRtBS007JtTN6PhMo_8VZ0oRyGp2&sz=w1600" data-local="img/physical-ai/cai-samples.png" alt="CreateAI のデータサンプル画面。左にアクションの名前、右に記録した加速度のグラフが 10 個ずつ並び、右下にモデルのトレーニングのボタンがある" loading="lazy"></div><div class="frame-actions"><a class="pill" href="https://createai.microbit.org/?l=ja" target="_blank" rel="noopener noreferrer">micro:bit CreateAI を開く ↗</a></div></div>
@@ -524,7 +523,7 @@ footer p { max-width: none; margin-bottom: 6px; }
     <div class="goal"><span>ゴール</span><span>手の動きを AI が見分け、その結果でロボットが動く</span></div>
 
     <figure>
-        <div class="frame"><div class="frame-body white flush"><svg viewBox="0 0 800 190" role="img" aria-label="手首の micro:bit が加速度を読み取り、モデルが動きを見分け、F・L・S の文字を無線で送る。ロボットの micro:bit が文字を受け取り、モーターを回す。">
+        <div class="frame"><div class="frame-body white flush"><svg viewBox="0 0 800 190" role="img" aria-label="手に持った micro:bit が加速度を読み取り、モデルが動きを見分け、F・L・S の文字を無線で送る。ロボットの micro:bit が文字を受け取り、モーターを回す。">
             <rect width="800" height="190" fill="#fff"/>
             <g font-family="'Zen Kaku Gothic New','Hiragino Sans',sans-serif" fill="#0B2540">
                 <rect x="30" y="30" width="330" height="130" fill="#E6F0FA" stroke="#0066CC" stroke-width="1.5"/>
@@ -594,7 +593,7 @@ footer p { max-width: none; margin-bottom: 6px; }
         <li>「ロボット」の micro:bit を USB でつなぎ、「ダウンロード」を押して、画面の案内のとおりに進める<small>モデルとプログラムが一緒に micro:bit に入ります。</small></li>
         <li>ロボットの電池ボックスのスイッチを入れて床に置き、A ボタンを押す。1 秒だけ前に進んで止まることを確かめる</li>
         <li>USB を「手」の micro:bit につなぎ替えて、同じプログラムを「ダウンロード」で書き込む<small>つなぐ micro:bit を選び直す画面が出たら、「手」の micro:bit を選びます。</small></li>
-        <li>「手」の micro:bit を USB から外して電池ボックスにつなぎ、STEP 2 と同じ向きで手首に付ける</li>
+        <li>「手」の micro:bit を USB から外して電池ボックスにつなぎ、STEP 2 と同じ向きで手に持つ</li>
         <li>3 つの動きをやってみる。「手」の LED に <code>F</code>・<code>L</code>・<code>S</code> が出て、ロボットが進む・回る・止まることを確かめる</li>
     </ol>
     <p class="note">ロボットの micro:bit の LED にも、文字が出ることがあります。同じモデルが入っているためで、ロボットの動きには関係しません。</p>
